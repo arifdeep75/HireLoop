@@ -6,6 +6,7 @@ import { toNodeHandler } from 'better-auth/node';
 
 import db from './config/db.js';
 import { auth } from './auth.js';
+import { requireAuth } from './middleware/auth.js';
 
 dotenv.config();
 
@@ -33,6 +34,17 @@ app.get('/api/health', (req, res) => {
   res.json({
     success: true,
     message: 'HireLoop Backend is healthy!',
+  });
+});
+
+app.get('/api/me', requireAuth, (req, res) => {
+  res.json({
+    success: true,
+    user: req.user,
+    session: {
+      id: req.auth.session.id,
+      expiresAt: req.auth.session.expiresAt,
+    },
   });
 });
 

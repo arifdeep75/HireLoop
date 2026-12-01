@@ -1,14 +1,37 @@
 
-import dotenv from 'dotenv';
+import { APIError } from 'better-auth/api';
+import { expo } from '@better-auth/expo';
 import { betterAuth } from 'better-auth';
+
 import db from './config/db.js';
+import { PUBLIC_ROLES, ROLES } from './constants/roles.js';
+import dotenv from 'dotenv';
 
 dotenv.config();
 
-const trustedOrigins = (process.env.TRUSTED_ORIGINS ?? '')
+const appScheme = 'hireloop';
+const isProduction = process.env.NODE_ENV === 'production';
+
+const envOrigins = (process.env.TRUSTED_ORIGINS ?? '')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
+
+const trustedOrigins = [
+  ...new Set([
+    ...envOrigins,
+    `${appScheme}://`,
+    ...(isProduction
+      ? []
+      : [
+          'http://localhost:8081',
+          'http://localhost:19006',
+          'exp://',
+          'exp://**',
+          'exp://192.168.*.*:*/**',
+        ]),
+  ]),
+];
 
 export const auth = betterAuth({
   appName: 'HireLoop',
@@ -22,6 +45,46 @@ export const auth = betterAuth({
   basePath: '/api/auth',
 
   trustedOrigins,
+
+  plugins: [expo()],
+
+  user: {
+    additionalFields: {
+      role: {
+        type: 'string',
+        required: true,
+        defaultValue: ROLES.SEEKER,
+        input: true,
+      },
+    },
+  },
+
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          const role = user.role ?? ROLES.SEEKER;
+
+          if (!PUBLIC_ROLES.includes(role)) {
+            throw new APIError('BAD_REQUEST', {
+              message: 'Invalid account role.',
+            });
+          }
+
+          return { data: { ...user, role } };
+        },
+      },
+      update: {
+        before: async (user) => {
+          if ('role' in user) {
+            throw new APIError('BAD_REQUEST', {
+              message: 'Role cannot be changed from this endpoint.',
+            });
+          }
+        },
+      },
+    },
+  },
 
   emailAndPassword: {
     enabled: true,
