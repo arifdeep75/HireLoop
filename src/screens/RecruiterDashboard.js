@@ -7,11 +7,32 @@ import {
   TouchableOpacity,
   StyleSheet,
   StatusBar,
+  Alert,
 } from 'react-native';
 
 import colors from '../constants/colors';
+import { useAuth } from '../context/AuthContext';
 
 export default function RecruiterDashboard({ navigation }) {
+  const { user, signOut } = useAuth();
+  const firstName = user?.name?.trim().split(/\s+/)[0];
+
+  const handleLogout = () => {
+    Alert.alert('Log Out', 'Are you sure you want to log out?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Log Out',
+        style: 'destructive',
+        onPress: async () => {
+          const { error } = await signOut();
+          if (error) {
+            Alert.alert('Logout Failed', error.message || 'Please try again.');
+          }
+        },
+      },
+    ]);
+  };
+
   const stats = [
     { title: 'Active Jobs', value: '08', icon: '💼' },
     { title: 'Total Applicants', value: '124', icon: '👥' },
@@ -44,12 +65,16 @@ export default function RecruiterDashboard({ navigation }) {
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.greeting}>Good morning 👋</Text>
+            <Text style={styles.greeting}>
+              Good morning{firstName ? `, ${firstName}` : ''} 👋
+            </Text>
             <Text style={styles.title}>Recruiter Dashboard</Text>
           </View>
 
-          <TouchableOpacity style={styles.avatar}>
-            <Text style={styles.avatarText}>R</Text>
+          <TouchableOpacity style={styles.avatar} onPress={handleLogout}>
+            <Text style={styles.avatarText}>
+              {(firstName || 'R').charAt(0).toUpperCase()}
+            </Text>
           </TouchableOpacity>
         </View>
 

@@ -8,9 +8,11 @@ import {
   ScrollView,
   StyleSheet,
   StatusBar,
+  Alert,
 } from 'react-native';
 
 import colors from '../constants/colors';
+import { useAuth } from '../context/AuthContext';
 
 const jobs = [
   {
@@ -43,9 +45,28 @@ const jobs = [
 ];
 
 export default function JobSeekerDashboard({ navigation }) {
+  const { user, signOut } = useAuth();
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState('Home');
   const [savedJobs, setSavedJobs] = useState([]);
+
+  const firstName = user?.name?.trim().split(/\s+/)[0];
+
+  const handleLogout = () => {
+    Alert.alert('Log Out', 'Are you sure you want to log out?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Log Out',
+        style: 'destructive',
+        onPress: async () => {
+          const { error } = await signOut();
+          if (error) {
+            Alert.alert('Logout Failed', error.message || 'Please try again.');
+          }
+        },
+      },
+    ]);
+  };
 
   const filteredJobs = jobs.filter((job) =>
     `${job.title} ${job.company}`
@@ -76,10 +97,12 @@ export default function JobSeekerDashboard({ navigation }) {
         <View style={styles.header}>
           <View>
             <Text style={styles.brand}>HireLoop</Text>
-            <Text style={styles.greeting}>Hello, Job Seeker 👋</Text>
+            <Text style={styles.greeting}>
+              Hello, {firstName || 'Job Seeker'} 👋
+            </Text>
           </View>
 
-          <TouchableOpacity style={styles.profile}>
+          <TouchableOpacity style={styles.profile} onPress={handleLogout}>
             <Text style={styles.profileText}>👤</Text>
           </TouchableOpacity>
         </View>
@@ -198,7 +221,7 @@ export default function JobSeekerDashboard({ navigation }) {
         )}
 
         <Text style={styles.footer}>
-          You're one step closer to your dream career.
+          {"You're one step closer to your dream career."}
         </Text>
       </ScrollView>
 

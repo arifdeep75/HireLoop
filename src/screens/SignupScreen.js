@@ -9,18 +9,26 @@ import {
   ScrollView,
   StatusBar,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
 
 import colors from '../constants/colors';
+import { useAuth } from '../context/AuthContext';
 
 export default function SignupScreen({ navigation }) {
+  const { signUp } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [accountType, setAccountType] = useState('seeker');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSignup = () => {
+  const handleSignup = async () => {
+    if (submitting) {
+      return;
+    }
+
     if (!name.trim() || !email.trim() || !password || !confirmPassword) {
       Alert.alert('Missing Information', 'Please fill in all fields.');
       return;
@@ -31,8 +39,8 @@ export default function SignupScreen({ navigation }) {
       return;
     }
 
-    if (password.length < 6) {
-      Alert.alert('Weak Password', 'Password must be at least 6 characters.');
+    if (password.length < 8) {
+      Alert.alert('Weak Password', 'Password must be at least 8 characters.');
       return;
     }
 
@@ -41,10 +49,29 @@ export default function SignupScreen({ navigation }) {
       return;
     }
 
-    if (accountType === 'recruiter') {
-      navigation.replace('RecruiterDashboard');
-    } else {
-      navigation.replace('JobSeekerDashboard');
+    setSubmitting(true);
+
+    try {
+      const { error } = await signUp({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password,
+        role: accountType,
+      });
+
+      if (error) {
+        Alert.alert(
+          'Signup Failed',
+          error.message || 'Could not create your account. Please try again.'
+        );
+      }
+    } catch {
+      Alert.alert(
+        'Connection Error',
+        'Could not reach the server. Please check your network and API URL.'
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -124,7 +151,7 @@ export default function SignupScreen({ navigation }) {
       <Text style={styles.label}>Password</Text>
       <TextInput
         style={styles.input}
-        placeholder="Minimum 6 characters"
+        placeholder="Minimum 8 characters"
         placeholderTextColor="#999"
         secureTextEntry
         value={password}
@@ -141,8 +168,16 @@ export default function SignupScreen({ navigation }) {
         onChangeText={setConfirmPassword}
       />
 
-      <TouchableOpacity style={styles.signupButton} onPress={handleSignup}>
-        <Text style={styles.signupButtonText}>Create Account</Text>
+      <TouchableOpacity
+        style={[styles.signupButton, submitting && styles.buttonDisabled]}
+        onPress={handleSignup}
+        disabled={submitting}
+      >
+        {submitting ? (
+          <ActivityIndicator color={colors.white} />
+        ) : (
+          <Text style={styles.signupButtonText}>Create Account</Text>
+        )}
       </TouchableOpacity>
 
       <View style={styles.loginRow}>
@@ -254,6 +289,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 27,
+  },
+  buttonDisabled: {
+    opacity: 0.7,
   },
   signupButtonText: {
     color: colors.white,

@@ -11,15 +11,23 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  ActivityIndicator,
 } from 'react-native';
 
 import colors from '../constants/colors';
+import { useAuth } from '../context/AuthContext';
 
 export default function LoginScreen({ navigation }) {
+  const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
+    if (submitting) {
+      return;
+    }
+
     if (!email.trim() || !password.trim()) {
       Alert.alert('Missing Information', 'Please fill in all fields.');
       return;
@@ -30,9 +38,28 @@ export default function LoginScreen({ navigation }) {
       return;
     }
 
-    // Temporary navigation for UI testing.
-    // Real authentication will be connected later.
-    navigation.replace('JobSeekerDashboard');
+    setSubmitting(true);
+
+    try {
+      const { error } = await signIn(
+        email.trim().toLowerCase(),
+        password
+      );
+
+      if (error) {
+        Alert.alert(
+          'Login Failed',
+          error.message || 'Invalid email or password.'
+        );
+      }
+    } catch {
+      Alert.alert(
+        'Connection Error',
+        'Could not reach the server. Please check your network and API URL.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -115,17 +142,25 @@ export default function LoginScreen({ navigation }) {
 
         {/* Login */}
         <TouchableOpacity
-          style={styles.loginButton}
+          style={[
+            styles.loginButton,
+            submitting && styles.buttonDisabled,
+          ]}
           activeOpacity={0.8}
           onPress={handleLogin}
+          disabled={submitting}
         >
-          <Text style={styles.loginButtonText}>Login</Text>
+          {submitting ? (
+            <ActivityIndicator color={colors.white} />
+          ) : (
+            <Text style={styles.loginButtonText}>Login</Text>
+          )}
         </TouchableOpacity>
 
         {/* Signup */}
         <View style={styles.signupContainer}>
           <Text style={styles.signupText}>
-            Don't have an account?
+            {"Don't have an account?"}
           </Text>
 
           <TouchableOpacity
@@ -245,6 +280,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 30,
+  },
+
+  buttonDisabled: {
+    opacity: 0.7,
   },
 
   loginButtonText: {

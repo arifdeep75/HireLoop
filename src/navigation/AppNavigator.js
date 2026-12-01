@@ -1,33 +1,105 @@
 
 import React from 'react';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+import colors from '../constants/colors';
+import { useAuth } from '../context/AuthContext';
 import LoginScreen from '../screens/LoginScreen';
 import SignupScreen from '../screens/SignupScreen';
 import JobSeekerDashboard from '../screens/JobSeekerDashboard';
 import RecruiterDashboard from '../screens/RecruiterDashboard';
+import AdminDashboard from '../screens/AdminDashboard';
 
 const Stack = createNativeStackNavigator();
 
+function LoadingScreen() {
+  return (
+    <View style={styles.loadingContainer}>
+      <View style={styles.logo}>
+        <Text style={styles.logoText}>H</Text>
+      </View>
+      <Text style={styles.loadingTitle}>HireLoop</Text>
+      <ActivityIndicator
+        size="small"
+        color={colors.primary}
+        style={styles.loader}
+      />
+    </View>
+  );
+}
+
 export default function AppNavigator() {
+  const { user, isPending } = useAuth();
+
+  if (isPending) {
+    return <LoadingScreen />;
+  }
+
   return (
     <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="Login"
-        screenOptions={{ headerShown: false }}
-      >
-        <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="Signup" component={SignupScreen} />
-        <Stack.Screen
-          name="JobSeekerDashboard"
-          component={JobSeekerDashboard}
-        />
-        <Stack.Screen
-          name="RecruiterDashboard"
-          component={RecruiterDashboard}
-        />
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        {user ? (
+          user.role === 'recruiter' ? (
+            <Stack.Screen
+              name="RecruiterDashboard"
+              component={RecruiterDashboard}
+            />
+          ) : user.role === 'admin' ? (
+            <Stack.Screen
+              name="AdminDashboard"
+              component={AdminDashboard}
+            />
+          ) : (
+            <Stack.Screen
+              name="JobSeekerDashboard"
+              component={JobSeekerDashboard}
+            />
+          )
+        ) : (
+          <>
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="Signup" component={SignupScreen} />
+          </>
+        )}
       </Stack.Navigator>
     </NavigationContainer>
   );
 }
+
+const styles = StyleSheet.create({
+  loadingContainer: {
+    flex: 1,
+    backgroundColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  logo: {
+    width: 58,
+    height: 58,
+    backgroundColor: colors.primary,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  logoText: {
+    color: colors.white,
+    fontSize: 32,
+    fontWeight: 'bold',
+  },
+  loadingTitle: {
+    color: colors.primary,
+    fontSize: 30,
+    fontWeight: 'bold',
+    marginTop: 12,
+  },
+  loader: {
+    marginTop: 22,
+  },
+});
