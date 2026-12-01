@@ -1,0 +1,429 @@
+
+import React from 'react';
+import {
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  StatusBar,
+} from 'react-native';
+
+import colors from '../constants/colors';
+
+export default function RecruiterDashboard({ navigation }) {
+  const stats = [
+    { title: 'Active Jobs', value: '08', icon: '💼' },
+    { title: 'Total Applicants', value: '124', icon: '👥' },
+    { title: 'Shortlisted', value: '18', icon: '⭐' },
+    { title: 'Interviews', value: '06', icon: '📅' },
+  ];
+
+  const activities = [
+    {
+      name: 'Rahim Ahmed',
+      role: 'Frontend Developer',
+      time: '2 hours ago',
+    },
+    {
+      name: 'Nusrat Jahan',
+      role: 'UI/UX Designer',
+      time: '5 hours ago',
+    },
+    {
+      name: 'Sakib Hasan',
+      role: 'React Native Developer',
+      time: 'Yesterday',
+    },
+  ];
+
+  return (
+    <View style={styles.container}>
+      <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
+
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.greeting}>Good morning 👋</Text>
+            <Text style={styles.title}>Recruiter Dashboard</Text>
+          </View>
+
+          <TouchableOpacity style={styles.avatar}>
+            <Text style={styles.avatarText}>R</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.companyCard}>
+          <View style={styles.companyIcon}>
+            <Text style={styles.companyIconText}>H</Text>
+          </View>
+
+          <View style={styles.companyInfo}>
+            <Text style={styles.companyName}>HireLoop Company</Text>
+            <Text style={styles.companyStatus}>● Pending Verification</Text>
+          </View>
+
+          <Text style={styles.arrow}>›</Text>
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Overview</Text>
+          <Text style={styles.period}>This Month</Text>
+        </View>
+
+        <View style={styles.statsGrid}>
+          {stats.map((item, index) => (
+            <View key={index} style={styles.statCard}>
+              <Text style={styles.statIcon}>{item.icon}</Text>
+              <Text style={styles.statValue}>{item.value}</Text>
+              <Text style={styles.statTitle}>{item.title}</Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Quick Actions</Text>
+        </View>
+
+        <View style={styles.actionsContainer}>
+          <TouchableOpacity
+            style={styles.primaryAction}
+            onPress={() => alert('Create Job feature coming soon!')}
+          >
+            <Text style={styles.actionIcon}>＋</Text>
+            <View>
+              <Text style={styles.primaryActionTitle}>Post a New Job</Text>
+              <Text style={styles.primaryActionSubtitle}>
+                Find your next great employee
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          <View style={styles.actionRow}>
+            <TouchableOpacity
+              style={styles.secondaryAction}
+              onPress={() => alert('Applicants feature coming soon!')}
+            >
+              <Text style={styles.secondaryIcon}>👥</Text>
+              <Text style={styles.secondaryTitle}>Applicants</Text>
+              <Text style={styles.secondarySubtitle}>Review candidates</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.secondaryAction}
+              onPress={() => alert('Manage Jobs feature coming soon!')}
+            >
+              <Text style={styles.secondaryIcon}>📋</Text>
+              <Text style={styles.secondaryTitle}>Manage Jobs</Text>
+              <Text style={styles.secondarySubtitle}>Edit your listings</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Recent Applicants</Text>
+          <TouchableOpacity>
+            <Text style={styles.seeAll}>See All</Text>
+          </TouchableOpacity>
+        </View>
+
+        {activities.map((person, index) => (
+          <View key={index} style={styles.applicantCard}>
+            <View style={styles.personAvatar}>
+              <Text style={styles.personAvatarText}>
+                {person.name.charAt(0)}
+              </Text>
+            </View>
+
+            <View style={styles.personInfo}>
+              <Text style={styles.personName}>{person.name}</Text>
+              <Text style={styles.personRole}>{person.role}</Text>
+            </View>
+
+            <Text style={styles.time}>{person.time}</Text>
+          </View>
+        ))}
+
+        <View style={styles.bottomSpace} />
+      </ScrollView>
+
+      <View style={styles.bottomNav}>
+        <TouchableOpacity style={styles.navItem}>
+          <Text style={styles.navIcon}>⌂</Text>
+          <Text style={styles.navActive}>Home</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => alert('Jobs feature coming soon!')}
+        >
+          <Text style={styles.navIcon}>▤</Text>
+          <Text style={styles.navText}>Jobs</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => alert('Applicants feature coming soon!')}
+        >
+          <Text style={styles.navIcon}>♙</Text>
+          <Text style={styles.navText}>Applicants</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.navItem}
+          onPress={() => alert('Profile feature coming soon!')}
+        >
+          <Text style={styles.navIcon}>○</Text>
+          <Text style={styles.navText}>Profile</Text>
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  header: {
+    paddingHorizontal: 22,
+    paddingTop: 55,
+    paddingBottom: 22,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  greeting: {
+    color: colors.secondaryText,
+    fontSize: 14,
+  },
+  title: {
+    color: colors.primary,
+    fontSize: 23,
+    fontWeight: '800',
+    marginTop: 5,
+  },
+  avatar: {
+    width: 45,
+    height: 45,
+    borderRadius: 15,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarText: {
+    color: colors.white,
+    fontSize: 19,
+    fontWeight: 'bold',
+  },
+  companyCard: {
+    marginHorizontal: 22,
+    backgroundColor: colors.white,
+    borderRadius: 18,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  companyIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  companyIconText: {
+    color: colors.white,
+    fontSize: 22,
+    fontWeight: 'bold',
+  },
+  companyInfo: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  companyName: {
+    color: colors.primary,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  companyStatus: {
+    color: '#C58A2B',
+    fontSize: 12,
+    marginTop: 5,
+  },
+  arrow: {
+    color: colors.secondaryText,
+    fontSize: 27,
+  },
+  sectionHeader: {
+    marginHorizontal: 22,
+    marginTop: 27,
+    marginBottom: 14,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  sectionTitle: {
+    color: colors.primary,
+    fontSize: 18,
+    fontWeight: '800',
+  },
+  period: {
+    color: colors.secondaryText,
+    fontSize: 12,
+  },
+  statsGrid: {
+    marginHorizontal: 22,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  statCard: {
+    width: '48%',
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 12,
+  },
+  statIcon: {
+    fontSize: 22,
+  },
+  statValue: {
+    color: colors.primary,
+    fontSize: 25,
+    fontWeight: '800',
+    marginTop: 12,
+  },
+  statTitle: {
+    color: colors.secondaryText,
+    fontSize: 12,
+    marginTop: 4,
+  },
+  actionsContainer: {
+    marginHorizontal: 22,
+  },
+  primaryAction: {
+    backgroundColor: colors.primary,
+    borderRadius: 16,
+    padding: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  actionIcon: {
+    color: colors.white,
+    fontSize: 30,
+    marginRight: 15,
+  },
+  primaryActionTitle: {
+    color: colors.white,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  primaryActionSubtitle: {
+    color: '#D4DED8',
+    fontSize: 11,
+    marginTop: 5,
+  },
+  actionRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 12,
+  },
+  secondaryAction: {
+    width: '48%',
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    padding: 15,
+  },
+  secondaryIcon: {
+    fontSize: 22,
+  },
+  secondaryTitle: {
+    color: colors.primary,
+    fontWeight: '700',
+    fontSize: 14,
+    marginTop: 12,
+  },
+  secondarySubtitle: {
+    color: colors.secondaryText,
+    fontSize: 10,
+    marginTop: 4,
+  },
+  seeAll: {
+    color: colors.primary,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  applicantCard: {
+    marginHorizontal: 22,
+    marginBottom: 10,
+    backgroundColor: colors.white,
+    borderRadius: 14,
+    padding: 13,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  personAvatar: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: '#E7EDE8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  personAvatarText: {
+    color: colors.primary,
+    fontSize: 17,
+    fontWeight: 'bold',
+  },
+  personInfo: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  personName: {
+    color: colors.primary,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  personRole: {
+    color: colors.secondaryText,
+    fontSize: 11,
+    marginTop: 4,
+  },
+  time: {
+    color: colors.secondaryText,
+    fontSize: 10,
+  },
+  bottomSpace: {
+    height: 25,
+  },
+  bottomNav: {
+    height: 68,
+    backgroundColor: colors.white,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+  },
+  navItem: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  navIcon: {
+    fontSize: 20,
+    color: colors.secondaryText,
+  },
+  navActive: {
+    color: colors.primary,
+    fontSize: 10,
+    fontWeight: '800',
+    marginTop: 4,
+  },
+  navText: {
+    color: colors.secondaryText,
+    fontSize: 10,
+    marginTop: 4,
+  },
+});

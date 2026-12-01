@@ -1,0 +1,10 @@
+# dependencies
+node_modules/
+
+# local env files
+.env
+.env.local
+.env.*.local
+
+# keep the template
+!.env.example

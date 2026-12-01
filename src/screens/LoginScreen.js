@@ -1,0 +1,284 @@
+
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  StatusBar,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+} from 'react-native';
+
+import colors from '../constants/colors';
+
+export default function LoginScreen({ navigation }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const handleLogin = () => {
+    if (!email.trim() || !password.trim()) {
+      Alert.alert('Missing Information', 'Please fill in all fields.');
+      return;
+    }
+
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      Alert.alert('Invalid Email', 'Please enter a valid email address.');
+      return;
+    }
+
+    // Temporary navigation for UI testing.
+    // Real authentication will be connected later.
+    navigation.replace('JobSeekerDashboard');
+  };
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor={colors.background}
+      />
+
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Branding */}
+        <View style={styles.header}>
+          <View style={styles.logoContainer}>
+            <Text style={styles.logoIcon}>H</Text>
+          </View>
+
+          <Text style={styles.logo}>HireLoop</Text>
+
+          <Text style={styles.tagline}>
+            Connecting Talent With Opportunity
+          </Text>
+        </View>
+
+        {/* Welcome */}
+        <View style={styles.welcome}>
+          <Text style={styles.title}>Welcome Back!</Text>
+
+          <Text style={styles.subtitle}>
+            Sign in to continue your journey.
+          </Text>
+        </View>
+
+        {/* Email */}
+        <Text style={styles.label}>Email Address</Text>
+
+        <TextInput
+          style={styles.input}
+          placeholder="Enter your email"
+          placeholderTextColor="#999999"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoCorrect={false}
+          value={email}
+          onChangeText={setEmail}
+        />
+
+        {/* Password */}
+        <Text style={styles.label}>Password</Text>
+
+        <TextInput
+          style={styles.input}
+          placeholder="Enter your password"
+          placeholderTextColor="#999999"
+          secureTextEntry
+          value={password}
+          onChangeText={setPassword}
+        />
+
+        {/* Forgot Password */}
+        <TouchableOpacity
+          style={styles.forgotButton}
+          onPress={() =>
+            Alert.alert(
+              'Forgot Password',
+              'Password recovery will be available soon.'
+            )
+          }
+        >
+          <Text style={styles.forgotText}>
+            Forgot Password?
+          </Text>
+        </TouchableOpacity>
+
+        {/* Login */}
+        <TouchableOpacity
+          style={styles.loginButton}
+          activeOpacity={0.8}
+          onPress={handleLogin}
+        >
+          <Text style={styles.loginButtonText}>Login</Text>
+        </TouchableOpacity>
+
+        {/* Signup */}
+        <View style={styles.signupContainer}>
+          <Text style={styles.signupText}>
+            Don't have an account?
+          </Text>
+
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Signup')}
+          >
+            <Text style={styles.signupLink}> Sign Up</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Footer */}
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>
+            Find your next opportunity with HireLoop.
+          </Text>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+
+  content: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 26,
+    paddingVertical: 40,
+  },
+
+  header: {
+    alignItems: 'center',
+    marginBottom: 55,
+  },
+
+  logoContainer: {
+    width: 58,
+    height: 58,
+    backgroundColor: colors.primary,
+    borderRadius: 18,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+
+  logoIcon: {
+    color: colors.white,
+    fontSize: 32,
+    fontWeight: 'bold',
+  },
+
+  logo: {
+    fontSize: 36,
+    fontWeight: 'bold',
+    color: colors.primary,
+  },
+
+  tagline: {
+    fontSize: 12,
+    color: colors.secondaryText,
+    marginTop: 7,
+  },
+
+  welcome: {
+    marginBottom: 25,
+  },
+
+  title: {
+    fontSize: 30,
+    fontWeight: 'bold',
+    color: colors.primary,
+  },
+
+  subtitle: {
+    fontSize: 14,
+    color: colors.secondaryText,
+    marginTop: 8,
+  },
+
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.primary,
+    marginBottom: 9,
+    marginTop: 18,
+  },
+
+  input: {
+    height: 55,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 13,
+    paddingHorizontal: 16,
+    fontSize: 14,
+    color: colors.primary,
+  },
+
+  forgotButton: {
+    alignSelf: 'flex-end',
+    marginTop: 15,
+  },
+
+  forgotText: {
+    fontSize: 13,
+    color: colors.primary,
+    fontWeight: '600',
+  },
+
+  loginButton: {
+    height: 56,
+    backgroundColor: colors.primary,
+    borderRadius: 13,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 30,
+  },
+
+  loginButtonText: {
+    color: colors.white,
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+
+  signupContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 28,
+  },
+
+  signupText: {
+    color: colors.secondaryText,
+    fontSize: 13,
+  },
+
+  signupLink: {
+    color: colors.primary,
+    fontSize: 13,
+    fontWeight: 'bold',
+  },
+
+  footer: {
+    marginTop: 55,
+    alignItems: 'center',
+  },
+
+  footerText: {
+    color: colors.secondaryText,
+    fontSize: 11,
+    textAlign: 'center',
+  },
+});

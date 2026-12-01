@@ -1,0 +1,280 @@
+
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  StatusBar,
+  Alert,
+} from 'react-native';
+
+import colors from '../constants/colors';
+
+export default function SignupScreen({ navigation }) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [accountType, setAccountType] = useState('seeker');
+
+  const handleSignup = () => {
+    if (!name.trim() || !email.trim() || !password || !confirmPassword) {
+      Alert.alert('Missing Information', 'Please fill in all fields.');
+      return;
+    }
+
+    if (!/\S+@\S+\.\S+/.test(email)) {
+      Alert.alert('Invalid Email', 'Please enter a valid email address.');
+      return;
+    }
+
+    if (password.length < 6) {
+      Alert.alert('Weak Password', 'Password must be at least 6 characters.');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      Alert.alert('Password Mismatch', 'Passwords do not match.');
+      return;
+    }
+
+    if (accountType === 'recruiter') {
+      navigation.replace('RecruiterDashboard');
+    } else {
+      navigation.replace('JobSeekerDashboard');
+    }
+  };
+
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
+      <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
+
+      <TouchableOpacity
+        style={styles.backButton}
+        onPress={() => navigation.goBack()}
+      >
+        <Text style={styles.backText}>‹  Back</Text>
+      </TouchableOpacity>
+
+      <View style={styles.logo}>
+        <Text style={styles.logoText}>H</Text>
+      </View>
+
+      <Text style={styles.title}>Create Account</Text>
+      <Text style={styles.subtitle}>
+        Join HireLoop and take the next step in your career.
+      </Text>
+
+      <Text style={styles.label}>I want to join as</Text>
+
+      <View style={styles.roleContainer}>
+        <TouchableOpacity
+          style={[
+            styles.roleCard,
+            accountType === 'seeker' && styles.selectedRole,
+          ]}
+          onPress={() => setAccountType('seeker')}
+        >
+          <Text style={styles.roleIcon}>👨‍💻</Text>
+          <Text style={styles.roleTitle}>Job Seeker</Text>
+          <Text style={styles.roleSubtitle}>Find opportunities</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[
+            styles.roleCard,
+            accountType === 'recruiter' && styles.selectedRole,
+          ]}
+          onPress={() => setAccountType('recruiter')}
+        >
+          <Text style={styles.roleIcon}>🏢</Text>
+          <Text style={styles.roleTitle}>Recruiter</Text>
+          <Text style={styles.roleSubtitle}>Hire talent</Text>
+        </TouchableOpacity>
+      </View>
+
+      <Text style={styles.label}>Full Name</Text>
+      <TextInput
+        style={styles.input}
+        placeholder="Enter your full name"
+        placeholderTextColor="#999"
+        value={name}
+        onChangeText={setName}
+      />
+
+      <Text style={styles.label}>Email Address</Text>
+      <TextInput
+        style={styles.input}
+        placeholder="example@email.com"
+        placeholderTextColor="#999"
+        keyboardType="email-address"
+        autoCapitalize="none"
+        value={email}
+        onChangeText={setEmail}
+      />
+
+      <Text style={styles.label}>Password</Text>
+      <TextInput
+        style={styles.input}
+        placeholder="Minimum 6 characters"
+        placeholderTextColor="#999"
+        secureTextEntry
+        value={password}
+        onChangeText={setPassword}
+      />
+
+      <Text style={styles.label}>Confirm Password</Text>
+      <TextInput
+        style={styles.input}
+        placeholder="Re-enter your password"
+        placeholderTextColor="#999"
+        secureTextEntry
+        value={confirmPassword}
+        onChangeText={setConfirmPassword}
+      />
+
+      <TouchableOpacity style={styles.signupButton} onPress={handleSignup}>
+        <Text style={styles.signupButtonText}>Create Account</Text>
+      </TouchableOpacity>
+
+      <View style={styles.loginRow}>
+        <Text style={styles.loginText}>Already have an account? </Text>
+        <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+          <Text style={styles.loginLink}>Log In</Text>
+        </TouchableOpacity>
+      </View>
+
+      <View style={styles.bottomSpace} />
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    paddingHorizontal: 24,
+    paddingTop: 45,
+  },
+  backButton: {
+    marginBottom: 22,
+  },
+  backText: {
+    color: colors.primary,
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  logo: {
+    width: 54,
+    height: 54,
+    backgroundColor: colors.primary,
+    borderRadius: 17,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  logoText: {
+    color: colors.white,
+    fontSize: 27,
+    fontWeight: 'bold',
+  },
+  title: {
+    color: colors.primary,
+    fontSize: 28,
+    fontWeight: '800',
+  },
+  subtitle: {
+    color: colors.secondaryText,
+    fontSize: 13,
+    lineHeight: 20,
+    marginTop: 7,
+    marginBottom: 25,
+  },
+  label: {
+    color: colors.primary,
+    fontSize: 13,
+    fontWeight: '700',
+    marginBottom: 9,
+    marginTop: 16,
+  },
+  roleContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  roleCard: {
+    width: '48%',
+    backgroundColor: colors.white,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderRadius: 15,
+    padding: 15,
+  },
+  selectedRole: {
+    borderColor: colors.primary,
+    backgroundColor: '#EAF0EB',
+  },
+  roleIcon: {
+    fontSize: 25,
+    marginBottom: 9,
+  },
+  roleTitle: {
+    color: colors.primary,
+    fontWeight: '800',
+    fontSize: 13,
+  },
+  roleSubtitle: {
+    color: colors.secondaryText,
+    fontSize: 10,
+    marginTop: 4,
+  },
+  input: {
+    height: 51,
+    backgroundColor: colors.white,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 15,
+    fontSize: 13,
+    color: colors.primary,
+  },
+  signupButton: {
+    height: 54,
+    backgroundColor: colors.primary,
+    borderRadius: 13,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: 27,
+  },
+  signupButtonText: {
+    color: colors.white,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  loginRow: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 22,
+  },
+  loginText: {
+    color: colors.secondaryText,
+    fontSize: 12,
+  },
+  loginLink: {
+    color: colors.primary,
+    fontWeight: '800',
+    fontSize: 12,
+  },
+  bottomSpace: {
+    height: 35,
+  },
+});
