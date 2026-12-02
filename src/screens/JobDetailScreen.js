@@ -33,16 +33,20 @@ export default function JobDetailScreen({ navigation, route }) {
   const jobId = route?.params?.jobId;
   const [job, setJob] = useState(null);
   const [saved, setSaved] = useState(false);
+  const [applied, setApplied] = useState(false);
+  const [applying, setApplying] = useState(false);
   const [savingSaved, setSavingSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
   const load = useCallback(async () => {
     try {
-      const [jobResult, savedResult] = await Promise.allSettled([
-        apiFetch(`/api/jobs/${jobId}`),
-        apiFetch(`/api/saved-jobs/${jobId}/status`),
-      ]);
+      const [jobResult, savedResult, applicationResult] =
+        await Promise.allSettled([
+          apiFetch(`/api/jobs/${jobId}`),
+          apiFetch(`/api/saved-jobs/${jobId}/status`),
+          apiFetch(`/api/applications/job/${jobId}`),
+        ]);
 
       if (jobResult.status === 'rejected') {
         throw jobResult.reason;
@@ -52,6 +56,10 @@ export default function JobDetailScreen({ navigation, route }) {
 
       if (savedResult.status === 'fulfilled') {
         setSaved(Boolean(savedResult.value.saved));
+      }
+
+      if (applicationResult.status === 'fulfilled') {
+        setApplied(Boolean(applicationResult.value.applied));
       }
 
       setLoadError('');
@@ -89,6 +97,37 @@ export default function JobDetailScreen({ navigation, route }) {
     } finally {
       setSavingSaved(false);
     }
+  };
+
+  const submitApplication = async () => {
+    setApplying(true);
+
+    try {
+      await apiFetch('/api/applications', {
+        method: 'POST',
+        body: { jobId },
+      });
+      setApplied(true);
+      Alert.alert(
+        'Application Sent',
+        'Your application has been submitted. You can track its status from the Applications tab.'
+      );
+    } catch (error) {
+      Alert.alert('Could Not Apply', error.message);
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  const confirmApply = () => {
+    Alert.alert(
+      'Apply for this Job',
+      `Send your application for "${job.title}" at ${job.companyName}?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Apply', onPress: submitApplication },
+      ]
+    );
   };
 
   return (
@@ -203,18 +242,17 @@ export default function JobDetailScreen({ navigation, route }) {
           />
 
           <PrimaryButton
-            label="Apply for this Job"
-            onPress={() =>
-              Alert.alert(
-                'Applications Coming Soon',
-                'Job applications will be enabled in the next milestone.'
-              )
-            }
+            label={applied ? '✓ Applied' : 'Apply for this Job'}
+            onPress={confirmApply}
+            loading={applying}
+            disabled={applied}
             style={styles.applyButton}
           />
 
           <Text style={styles.applyNote}>
-            You will be able to apply with your HireLoop profile soon.
+            {applied
+              ? 'Track your application status from the Applications tab.'
+              : 'You can apply with your HireLoop profile.'}
           </Text>
 
           <View style={styles.bottomSpace} />

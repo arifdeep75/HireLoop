@@ -270,7 +270,7 @@ export default function JobSeekerDashboard({ navigation }) {
               setActiveTab(title);
 
               if (title === 'Applications') {
-                alert('Applications screen coming soon.');
+                navigation.navigate('Applications');
               } else if (title === 'Saved') {
                 navigation.navigate('SavedJobs');
               }
