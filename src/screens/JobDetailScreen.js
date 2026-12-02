@@ -32,13 +32,28 @@ function InfoRow({ label, value }) {
 export default function JobDetailScreen({ navigation, route }) {
   const jobId = route?.params?.jobId;
   const [job, setJob] = useState(null);
+  const [saved, setSaved] = useState(false);
+  const [savingSaved, setSavingSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
 
   const load = useCallback(async () => {
     try {
-      const data = await apiFetch(`/api/jobs/${jobId}`);
-      setJob(data.job);
+      const [jobResult, savedResult] = await Promise.allSettled([
+        apiFetch(`/api/jobs/${jobId}`),
+        apiFetch(`/api/saved-jobs/${jobId}/status`),
+      ]);
+
+      if (jobResult.status === 'rejected') {
+        throw jobResult.reason;
+      }
+
+      setJob(jobResult.value.job);
+
+      if (savedResult.status === 'fulfilled') {
+        setSaved(Boolean(savedResult.value.saved));
+      }
+
       setLoadError('');
     } catch (error) {
       setLoadError(error.message || 'Could not load this job.');
@@ -56,6 +71,25 @@ export default function JobDetailScreen({ navigation, route }) {
   const postedDate = job?.createdAt
     ? String(job.createdAt).slice(0, 10)
     : null;
+
+  const toggleSaved = async () => {
+    if (savingSaved) {
+      return;
+    }
+
+    setSavingSaved(true);
+
+    try {
+      await apiFetch(`/api/saved-jobs/${jobId}`, {
+        method: saved ? 'DELETE' : 'POST',
+      });
+      setSaved((previous) => !previous);
+    } catch (error) {
+      Alert.alert('Could Not Save Job', error.message);
+    } finally {
+      setSavingSaved(false);
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -159,6 +193,14 @@ export default function JobDetailScreen({ navigation, route }) {
           ) : (
             <Text style={styles.description}>No specific skills listed.</Text>
           )}
+
+          <PrimaryButton
+            label={saved ? '❤️ Saved' : '♡ Save Job'}
+            variant="outline"
+            onPress={toggleSaved}
+            loading={savingSaved}
+            style={styles.saveButton}
+          />
 
           <PrimaryButton
             label="Apply for this Job"
@@ -358,8 +400,11 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '600',
   },
-  applyButton: {
+  saveButton: {
     marginTop: 28,
+  },
+  applyButton: {
+    marginTop: 12,
   },
   applyNote: {
     color: colors.secondaryText,

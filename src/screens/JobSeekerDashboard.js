@@ -29,14 +29,20 @@ export default function JobSeekerDashboard({ navigation }) {
   const firstName = user?.name?.trim().split(/\s+/)[0];
 
   const loadJobs = useCallback(async () => {
-    try {
-      const data = await apiFetch('/api/jobs?limit=3');
-      setJobs(data.jobs ?? []);
-    } catch {
-      // The dashboard still works if the recommended list fails.
-    } finally {
-      setJobsLoading(false);
+    const [jobsResult, savedResult] = await Promise.allSettled([
+      apiFetch('/api/jobs?limit=3'),
+      apiFetch('/api/saved-jobs/ids'),
+    ]);
+
+    if (jobsResult.status === 'fulfilled') {
+      setJobs(jobsResult.value.jobs ?? []);
     }
+
+    if (savedResult.status === 'fulfilled') {
+      setSavedJobs(savedResult.value.jobIds ?? []);
+    }
+
+    setJobsLoading(false);
   }, []);
 
   useFocusEffect(
@@ -65,12 +71,22 @@ export default function JobSeekerDashboard({ navigation }) {
     navigation.navigate('Jobs', { search: searchTerm });
   };
 
-  const toggleSave = (id) => {
-    setSavedJobs((previous) =>
-      previous.includes(id)
-        ? previous.filter((item) => item !== id)
-        : [...previous, id]
-    );
+  const toggleSave = async (jobId) => {
+    const isSaved = savedJobs.includes(jobId);
+
+    try {
+      await apiFetch(`/api/saved-jobs/${jobId}`, {
+        method: isSaved ? 'DELETE' : 'POST',
+      });
+
+      setSavedJobs((previous) =>
+        isSaved
+          ? previous.filter((item) => item !== jobId)
+          : [...previous, jobId]
+      );
+    } catch (error) {
+      Alert.alert('Could Not Save Job', error.message);
+    }
   };
 
   return (
@@ -256,7 +272,7 @@ export default function JobSeekerDashboard({ navigation }) {
               if (title === 'Applications') {
                 alert('Applications screen coming soon.');
               } else if (title === 'Saved') {
-                alert(`You have saved ${savedJobs.length} jobs.`);
+                navigation.navigate('SavedJobs');
               }
             }}
           >

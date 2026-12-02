@@ -14,6 +14,7 @@ import adminRouter from './routes/admin.js';
 import jobCategoriesRouter from './routes/job-categories.js';
 import recruiterJobsRouter from './routes/recruiter-jobs.js';
 import jobsRouter from './routes/jobs.js';
+import savedJobsRouter from './routes/saved-jobs.js';
 
 dotenv.config();
 
@@ -62,6 +63,7 @@ app.use('/api/admin', adminRouter);
 app.use('/api/job-categories', jobCategoriesRouter);
 app.use('/api/recruiter/jobs', recruiterJobsRouter);
 app.use('/api/jobs', jobsRouter);
+app.use('/api/saved-jobs', savedJobsRouter);
 
 app.use((error, req, res, next) => {
   if (res.headersSent) {
