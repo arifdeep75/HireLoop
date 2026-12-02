@@ -248,6 +248,19 @@ export default function RecruiterJobsScreen({ navigation }) {
                     <TouchableOpacity
                       style={styles.actionButton}
                       onPress={() =>
+                        navigation.navigate('RecruiterApplications', {
+                          jobId: job.id,
+                          jobTitle: job.title,
+                        })
+                      }
+                      disabled={busy}
+                    >
+                      <Text style={styles.actionText}>Applicants</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.actionButton}
+                      onPress={() =>
                         navigation.navigate('JobForm', { jobId: job.id })
                       }
                       disabled={busy}
@@ -455,6 +468,7 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 18,
     marginTop: 13,
     paddingTop: 12,

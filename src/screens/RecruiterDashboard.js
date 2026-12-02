@@ -24,21 +24,35 @@ const COMPANY_STATUS = {
 export default function RecruiterDashboard({ navigation }) {
   const { user, signOut } = useAuth();
   const [company, setCompany] = useState(null);
+  const [applications, setApplications] = useState([]);
+  const [jobs, setJobs] = useState([]);
   const firstName = user?.name?.trim().split(/\s+/)[0];
 
-  const loadCompany = useCallback(async () => {
-    try {
-      const data = await apiFetch('/api/companies/me');
-      setCompany(data.company ?? null);
-    } catch {
-      // The dashboard still works if the company request fails.
+  const loadDashboard = useCallback(async () => {
+    const [companyResult, applicationsResult, jobsResult] =
+      await Promise.allSettled([
+        apiFetch('/api/companies/me'),
+        apiFetch('/api/recruiter/applications'),
+        apiFetch('/api/recruiter/jobs'),
+      ]);
+
+    if (companyResult.status === 'fulfilled') {
+      setCompany(companyResult.value.company ?? null);
+    }
+
+    if (applicationsResult.status === 'fulfilled') {
+      setApplications(applicationsResult.value.applications ?? []);
+    }
+
+    if (jobsResult.status === 'fulfilled') {
+      setJobs(jobsResult.value.jobs ?? []);
     }
   }, []);
 
   useFocusEffect(
     useCallback(() => {
-      loadCompany();
-    }, [loadCompany])
+      loadDashboard();
+    }, [loadDashboard])
   );
 
   const companyStatus = company
@@ -61,30 +75,35 @@ export default function RecruiterDashboard({ navigation }) {
     ]);
   };
 
+  const countByStatus = (status) =>
+    applications.filter((application) => application.status === status).length;
+
   const stats = [
-    { title: 'Active Jobs', value: '08', icon: '💼' },
-    { title: 'Total Applicants', value: '124', icon: '👥' },
-    { title: 'Shortlisted', value: '18', icon: '⭐' },
-    { title: 'Interviews', value: '06', icon: '📅' },
+    {
+      title: 'Active Jobs',
+      value: String(
+        jobs.filter((job) => job.status === 'published').length
+      ).padStart(2, '0'),
+      icon: '💼',
+    },
+    {
+      title: 'Total Applicants',
+      value: String(applications.length).padStart(2, '0'),
+      icon: '👥',
+    },
+    {
+      title: 'Shortlisted',
+      value: String(countByStatus('shortlisted')).padStart(2, '0'),
+      icon: '⭐',
+    },
+    {
+      title: 'Interviews',
+      value: String(countByStatus('interview')).padStart(2, '0'),
+      icon: '📅',
+    },
   ];
 
-  const activities = [
-    {
-      name: 'Rahim Ahmed',
-      role: 'Frontend Developer',
-      time: '2 hours ago',
-    },
-    {
-      name: 'Nusrat Jahan',
-      role: 'UI/UX Designer',
-      time: '5 hours ago',
-    },
-    {
-      name: 'Sakib Hasan',
-      role: 'React Native Developer',
-      time: 'Yesterday',
-    },
-  ];
+  const recentApplicants = applications.slice(0, 3);
 
   return (
     <View style={styles.container}>
@@ -164,7 +183,7 @@ export default function RecruiterDashboard({ navigation }) {
           <View style={styles.actionRow}>
             <TouchableOpacity
               style={styles.secondaryAction}
-              onPress={() => alert('Applicants feature coming soon!')}
+              onPress={() => navigation.navigate('RecruiterApplications')}
             >
               <Text style={styles.secondaryIcon}>👥</Text>
               <Text style={styles.secondaryTitle}>Applicants</Text>
@@ -184,27 +203,47 @@ export default function RecruiterDashboard({ navigation }) {
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Recent Applicants</Text>
-          <TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('RecruiterApplications')}
+          >
             <Text style={styles.seeAll}>See All</Text>
           </TouchableOpacity>
         </View>
 
-        {activities.map((person, index) => (
-          <View key={index} style={styles.applicantCard}>
-            <View style={styles.personAvatar}>
-              <Text style={styles.personAvatarText}>
-                {person.name.charAt(0)}
+        {recentApplicants.length === 0 ? (
+          <Text style={styles.emptyText}>
+            No applications yet. Share your job posts to get applicants.
+          </Text>
+        ) : (
+          recentApplicants.map((application) => (
+            <TouchableOpacity
+              key={application.id}
+              style={styles.applicantCard}
+              onPress={() =>
+                navigation.navigate('ApplicantDetail', {
+                  applicationId: application.id,
+                })
+              }
+            >
+              <View style={styles.personAvatar}>
+                <Text style={styles.personAvatarText}>
+                  {(application.seekerName || 'A').charAt(0)}
+                </Text>
+              </View>
+
+              <View style={styles.personInfo}>
+                <Text style={styles.personName}>
+                  {application.seekerName}
+                </Text>
+                <Text style={styles.personRole}>{application.jobTitle}</Text>
+              </View>
+
+              <Text style={styles.time}>
+                {String(application.createdAt).slice(0, 10)}
               </Text>
-            </View>
-
-            <View style={styles.personInfo}>
-              <Text style={styles.personName}>{person.name}</Text>
-              <Text style={styles.personRole}>{person.role}</Text>
-            </View>
-
-            <Text style={styles.time}>{person.time}</Text>
-          </View>
-        ))}
+            </TouchableOpacity>
+          ))
+        )}
 
         <View style={styles.bottomSpace} />
       </ScrollView>
@@ -225,7 +264,7 @@ export default function RecruiterDashboard({ navigation }) {
 
         <TouchableOpacity
           style={styles.navItem}
-          onPress={() => alert('Applicants feature coming soon!')}
+          onPress={() => navigation.navigate('RecruiterApplications')}
         >
           <Text style={styles.navIcon}>♙</Text>
           <Text style={styles.navText}>Applicants</Text>
@@ -425,6 +464,12 @@ const styles = StyleSheet.create({
     padding: 13,
     flexDirection: 'row',
     alignItems: 'center',
+  },
+  emptyText: {
+    color: colors.secondaryText,
+    fontSize: 12,
+    lineHeight: 19,
+    marginHorizontal: 22,
   },
   personAvatar: {
     width: 42,

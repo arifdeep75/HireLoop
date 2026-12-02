@@ -20,6 +20,8 @@ import SeekerProfileScreen from '../screens/SeekerProfileScreen';
 import RecruiterProfileScreen from '../screens/RecruiterProfileScreen';
 import RecruiterJobsScreen from '../screens/RecruiterJobsScreen';
 import JobFormScreen from '../screens/JobFormScreen';
+import RecruiterApplicationsScreen from '../screens/RecruiterApplicationsScreen';
+import ApplicantDetailScreen from '../screens/ApplicantDetailScreen';
 import JobsScreen from '../screens/JobsScreen';
 import JobDetailScreen from '../screens/JobDetailScreen';
 import SavedJobsScreen from '../screens/SavedJobsScreen';
@@ -70,6 +72,14 @@ export default function AppNavigator() {
                 component={RecruiterJobsScreen}
               />
               <Stack.Screen name="JobForm" component={JobFormScreen} />
+              <Stack.Screen
+                name="RecruiterApplications"
+                component={RecruiterApplicationsScreen}
+              />
+              <Stack.Screen
+                name="ApplicantDetail"
+                component={ApplicantDetailScreen}
+              />
             </>
           ) : user.role === 'admin' ? (
             <Stack.Screen
