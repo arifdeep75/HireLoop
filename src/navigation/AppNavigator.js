@@ -88,6 +88,10 @@ export default function AppNavigator() {
                 name="Notifications"
                 component={NotificationsScreen}
               />
+              <Stack.Screen
+                name="VerifyEmail"
+                component={VerifyEmailScreen}
+              />
             </>
           ) : user.role === 'admin' ? (
             <Stack.Screen
@@ -124,6 +128,10 @@ export default function AppNavigator() {
               <Stack.Screen
                 name="Notifications"
                 component={NotificationsScreen}
+              />
+              <Stack.Screen
+                name="VerifyEmail"
+                component={VerifyEmailScreen}
               />
             </>
           )

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 
+import EmailVerifyBanner from '../components/EmailVerifyBanner';
 import NotificationsBell from '../components/NotificationsBell';
 import colors from '../constants/colors';
 import { useAuth } from '../context/AuthContext';
@@ -137,6 +138,20 @@ export default function RecruiterDashboard({ navigation }) {
             </TouchableOpacity>
           </View>
         </View>
+
+        {user && !user.emailVerified ? (
+          <View style={styles.bannerWrap}>
+            <EmailVerifyBanner
+              onPress={() =>
+                navigation.navigate('VerifyEmail', {
+                  email: user.email,
+                  autoSent: false,
+                  fromApp: true,
+                })
+              }
+            />
+          </View>
+        ) : null}
 
         <TouchableOpacity
           style={styles.companyCard}
@@ -322,6 +337,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
+  },
+  bannerWrap: {
+    marginHorizontal: 22,
   },
   avatar: {
     width: 45,

@@ -17,7 +17,7 @@ import colors from '../constants/colors';
 import { useAuth } from '../context/AuthContext';
 
 export default function SignupScreen({ navigation }) {
-  const { signUp } = useAuth();
+  const { signUp, refetch } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -53,7 +53,7 @@ export default function SignupScreen({ navigation }) {
     setSubmitting(true);
 
     try {
-      const { error } = await signUp({
+      const { data, error } = await signUp({
         name: name.trim(),
         email: email.trim().toLowerCase(),
         password,
@@ -65,6 +65,8 @@ export default function SignupScreen({ navigation }) {
           'Signup Failed',
           error.message || 'Could not create your account. Please try again.'
         );
+      } else if (data?.token) {
+        await refetch();
       } else {
         navigation.navigate('VerifyEmail', {
           email: email.trim().toLowerCase(),

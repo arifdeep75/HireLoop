@@ -19,8 +19,10 @@ import { useAuth } from '../context/AuthContext';
 export default function VerifyEmailScreen({ navigation, route }) {
   const email = route?.params?.email ?? '';
   const autoSent = Boolean(route?.params?.autoSent);
+  const fromApp = Boolean(route?.params?.fromApp);
   const { sendVerificationOtp, verifyEmailOtp, refetch } = useAuth();
   const [otp, setOtp] = useState('');
+  const [sent, setSent] = useState(autoSent);
   const [submitting, setSubmitting] = useState(false);
   const [sending, setSending] = useState(false);
   const [cooldown, setCooldown] = useState(autoSent ? 30 : 0);
@@ -62,7 +64,9 @@ export default function VerifyEmailScreen({ navigation, route }) {
 
       await refetch();
 
-      if (!data?.token) {
+      if (fromApp) {
+        navigation.goBack();
+      } else if (!data?.token) {
         Alert.alert(
           'Email Verified',
           'Your email is verified. You can now log in.',
@@ -105,6 +109,7 @@ export default function VerifyEmailScreen({ navigation, route }) {
         return;
       }
 
+      setSent(true);
       setCooldown(30);
       Alert.alert('Code Sent', `A new code was sent to ${email}.`);
     } catch {
@@ -134,9 +139,13 @@ export default function VerifyEmailScreen({ navigation, route }) {
       >
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => navigation.navigate('Login')}
+          onPress={() =>
+            fromApp ? navigation.goBack() : navigation.navigate('Login')
+          }
         >
-          <Text style={styles.backText}>‹  Back to Login</Text>
+          <Text style={styles.backText}>
+            {fromApp ? '‹  Back' : '‹  Back to Login'}
+          </Text>
         </TouchableOpacity>
 
         <View style={styles.logo}>
@@ -145,9 +154,9 @@ export default function VerifyEmailScreen({ navigation, route }) {
 
         <Text style={styles.title}>Verify Your Email</Text>
         <Text style={styles.subtitle}>
-          {autoSent
-            ? `We sent a 6-digit code to ${email}. Enter it below to activate your account.`
-            : `Enter the 6-digit code sent to ${email}, or request a new code.`}
+          {sent
+            ? `We sent a 6-digit code to ${email}. Enter it below to verify your email.`
+            : `We will email a 6-digit code to ${email}. Tap "Send code" to continue.`}
         </Text>
 
         <Text style={styles.label}>Verification Code</Text>
@@ -188,7 +197,9 @@ export default function VerifyEmailScreen({ navigation, route }) {
               ? 'Sending…'
               : cooldown > 0
                 ? `Resend code in ${cooldown}s`
-                : 'Resend code'}
+                : sent
+                  ? 'Resend code'
+                  : 'Send code'}
           </Text>
         </TouchableOpacity>
 

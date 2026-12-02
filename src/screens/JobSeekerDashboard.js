@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 
+import EmailVerifyBanner from '../components/EmailVerifyBanner';
 import NotificationsBell from '../components/NotificationsBell';
 import colors from '../constants/colors';
 import { formatSalaryRange, jobTypeLabel } from '../constants/jobs';
@@ -127,6 +128,18 @@ export default function JobSeekerDashboard({ navigation }) {
             </TouchableOpacity>
           </View>
         </View>
+
+        {user && !user.emailVerified ? (
+          <EmailVerifyBanner
+            onPress={() =>
+              navigation.navigate('VerifyEmail', {
+                email: user.email,
+                autoSent: false,
+                fromApp: true,
+              })
+            }
+          />
+        ) : null}
 
         {/* Welcome Banner */}
         <View style={styles.banner}>
