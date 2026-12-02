@@ -2,9 +2,11 @@
 import { APIError } from 'better-auth/api';
 import { expo } from '@better-auth/expo';
 import { betterAuth } from 'better-auth';
+import { emailOTP } from 'better-auth/plugins';
 
 import db from './config/db.js';
 import { PUBLIC_ROLES, ROLES } from './constants/roles.js';
+import { sendOtpEmail } from './services/mailer.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -46,7 +48,22 @@ export const auth = betterAuth({
 
   trustedOrigins,
 
-  plugins: [expo()],
+  plugins: [
+    expo(),
+    emailOTP({
+      overrideDefaultEmailVerification: true,
+      expiresIn: Number(process.env.EMAIL_OTP_EXPIRES_IN_SECONDS || 600),
+      allowedAttempts: 5,
+      storeOTP: 'hashed',
+      async sendVerificationOTP({ email, otp, type }) {
+        try {
+          await sendOtpEmail({ email, otp, type });
+        } catch (error) {
+          console.error('Failed to send email OTP', error);
+        }
+      },
+    }),
+  ],
 
   user: {
     additionalFields: {
@@ -89,5 +106,10 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
+    requireEmailVerification: true,
+  },
+
+  emailVerification: {
+    autoSignInAfterVerification: true,
   },
 });

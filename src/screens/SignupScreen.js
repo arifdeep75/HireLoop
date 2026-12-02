@@ -12,6 +12,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 
+import PasswordInput from '../components/PasswordInput';
 import colors from '../constants/colors';
 import { useAuth } from '../context/AuthContext';
 
@@ -64,6 +65,11 @@ export default function SignupScreen({ navigation }) {
           'Signup Failed',
           error.message || 'Could not create your account. Please try again.'
         );
+      } else {
+        navigation.navigate('VerifyEmail', {
+          email: email.trim().toLowerCase(),
+          autoSent: true,
+        });
       }
     } catch {
       Alert.alert(
@@ -149,21 +155,19 @@ export default function SignupScreen({ navigation }) {
       />
 
       <Text style={styles.label}>Password</Text>
-      <TextInput
+      <PasswordInput
         style={styles.input}
         placeholder="Minimum 8 characters"
         placeholderTextColor="#999"
-        secureTextEntry
         value={password}
         onChangeText={setPassword}
       />
 
       <Text style={styles.label}>Confirm Password</Text>
-      <TextInput
+      <PasswordInput
         style={styles.input}
         placeholder="Re-enter your password"
         placeholderTextColor="#999"
-        secureTextEntry
         value={confirmPassword}
         onChangeText={setConfirmPassword}
       />

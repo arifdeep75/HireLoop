@@ -14,11 +14,12 @@ import {
   ActivityIndicator,
 } from 'react-native';
 
+import PasswordInput from '../components/PasswordInput';
 import colors from '../constants/colors';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginScreen({ navigation }) {
-  const { signIn } = useAuth();
+  const { signIn, sendVerificationOtp } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -47,6 +48,25 @@ export default function LoginScreen({ navigation }) {
       );
 
       if (error) {
+        const needsVerification =
+          error.status === 403 ||
+          error.code === 'EMAIL_NOT_VERIFIED' ||
+          /verif/i.test(error.message || '');
+
+        if (needsVerification) {
+          const normalizedEmail = email.trim().toLowerCase();
+          const sent = await sendVerificationOtp(
+            normalizedEmail,
+            'email-verification'
+          );
+
+          navigation.navigate('VerifyEmail', {
+            email: normalizedEmail,
+            autoSent: !sent?.error,
+          });
+          return;
+        }
+
         Alert.alert(
           'Login Failed',
           error.message || 'Invalid email or password.'
@@ -116,11 +136,10 @@ export default function LoginScreen({ navigation }) {
         {/* Password */}
         <Text style={styles.label}>Password</Text>
 
-        <TextInput
+        <PasswordInput
           style={styles.input}
           placeholder="Enter your password"
           placeholderTextColor="#999999"
-          secureTextEntry
           value={password}
           onChangeText={setPassword}
         />
@@ -129,10 +148,9 @@ export default function LoginScreen({ navigation }) {
         <TouchableOpacity
           style={styles.forgotButton}
           onPress={() =>
-            Alert.alert(
-              'Forgot Password',
-              'Password recovery will be available soon.'
-            )
+            navigation.navigate('ForgotPassword', {
+              email: email.trim().toLowerCase(),
+            })
           }
         >
           <Text style={styles.forgotText}>

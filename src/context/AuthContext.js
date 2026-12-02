@@ -27,6 +27,22 @@ export function AuthProvider({ children }) {
     return result;
   }, [refetch]);
 
+  const sendVerificationOtp = useCallback((email, type = 'email-verification') => {
+    return authClient.emailOtp.sendVerificationOtp({ email, type });
+  }, []);
+
+  const verifyEmailOtp = useCallback((email, otp) => {
+    return authClient.emailOtp.verifyEmail({ email, otp });
+  }, []);
+
+  const requestPasswordReset = useCallback((email) => {
+    return authClient.emailOtp.requestPasswordReset({ email });
+  }, []);
+
+  const resetPassword = useCallback(({ email, otp, password }) => {
+    return authClient.emailOtp.resetPassword({ email, otp, password });
+  }, []);
+
   const value = useMemo(
     () => ({
       user: data?.user ?? null,
@@ -37,8 +53,24 @@ export function AuthProvider({ children }) {
       signUp,
       signOut,
       refetch,
+      sendVerificationOtp,
+      verifyEmailOtp,
+      requestPasswordReset,
+      resetPassword,
     }),
-    [data, isPending, error, signIn, signUp, signOut, refetch]
+    [
+      data,
+      isPending,
+      error,
+      signIn,
+      signUp,
+      signOut,
+      refetch,
+      sendVerificationOtp,
+      verifyEmailOtp,
+      requestPasswordReset,
+      resetPassword,
+    ]
   );
 
   return (
