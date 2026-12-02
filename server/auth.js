@@ -7,6 +7,12 @@ import { emailOTP } from 'better-auth/plugins';
 import db from './config/db.js';
 import { PUBLIC_ROLES, ROLES } from './constants/roles.js';
 import { sendOtpEmail } from './services/mailer.js';
+import {
+  PERSON_NAME_MAX_LENGTH,
+  PERSON_NAME_MIN_LENGTH,
+  isValidPersonName,
+  normalizePersonName,
+} from './utils/person-name.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -34,6 +40,31 @@ const trustedOrigins = [
         ]),
   ]),
 ];
+
+function readPersonName(value) {
+  const name = normalizePersonName(value);
+
+  if (!name || name.length < PERSON_NAME_MIN_LENGTH) {
+    throw new APIError('BAD_REQUEST', {
+      message: `Name must be at least ${PERSON_NAME_MIN_LENGTH} characters.`,
+    });
+  }
+
+  if (name.length > PERSON_NAME_MAX_LENGTH) {
+    throw new APIError('BAD_REQUEST', {
+      message: `Name must be ${PERSON_NAME_MAX_LENGTH} characters or fewer.`,
+    });
+  }
+
+  if (!isValidPersonName(name)) {
+    throw new APIError('BAD_REQUEST', {
+      message:
+        'Name can only contain letters, spaces, hyphens, apostrophes and periods.',
+    });
+  }
+
+  return name;
+}
 
 export const auth = betterAuth({
   appName: 'HireLoop',
@@ -81,6 +112,7 @@ export const auth = betterAuth({
       create: {
         before: async (user) => {
           const role = user.role ?? ROLES.SEEKER;
+          const name = readPersonName(user.name);
 
           if (!PUBLIC_ROLES.includes(role)) {
             throw new APIError('BAD_REQUEST', {
@@ -88,7 +120,7 @@ export const auth = betterAuth({
             });
           }
 
-          return { data: { ...user, role } };
+          return { data: { ...user, name, role } };
         },
       },
       update: {
@@ -97,6 +129,10 @@ export const auth = betterAuth({
             throw new APIError('BAD_REQUEST', {
               message: 'Role cannot be changed from this endpoint.',
             });
+          }
+
+          if ('name' in user) {
+            return { data: { ...user, name: readPersonName(user.name) } };
           }
         },
       },

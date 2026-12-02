@@ -15,6 +15,11 @@ import {
 import PasswordInput from '../components/PasswordInput';
 import colors from '../constants/colors';
 import { useAuth } from '../context/AuthContext';
+import {
+  PERSON_NAME_MAX_LENGTH,
+  getPersonNameError,
+  normalizePersonName,
+} from '../utils/personName';
 
 export default function SignupScreen({ navigation }) {
   const { signUp, refetch } = useAuth();
@@ -32,6 +37,13 @@ export default function SignupScreen({ navigation }) {
 
     if (!name.trim() || !email.trim() || !password || !confirmPassword) {
       Alert.alert('Missing Information', 'Please fill in all fields.');
+      return;
+    }
+
+    const nameError = getPersonNameError(name);
+
+    if (nameError) {
+      Alert.alert('Invalid Name', nameError);
       return;
     }
 
@@ -54,7 +66,7 @@ export default function SignupScreen({ navigation }) {
 
     try {
       const { data, error } = await signUp({
-        name: name.trim(),
+        name: normalizePersonName(name),
         email: email.trim().toLowerCase(),
         password,
         role: accountType,
@@ -141,6 +153,9 @@ export default function SignupScreen({ navigation }) {
         style={styles.input}
         placeholder="Enter your full name"
         placeholderTextColor="#999"
+        autoCapitalize="words"
+        autoCorrect={false}
+        maxLength={PERSON_NAME_MAX_LENGTH}
         value={name}
         onChangeText={setName}
       />

@@ -1,5 +1,11 @@
 
 import { HttpError } from './http-error.js';
+import {
+  PERSON_NAME_MAX_LENGTH,
+  PERSON_NAME_MIN_LENGTH,
+  isValidPersonName,
+  normalizePersonName,
+} from './person-name.js';
 
 export function stringField(value, name, { max, required = false } = {}) {
   if (value === undefined) {
@@ -34,6 +40,30 @@ export function stringField(value, name, { max, required = false } = {}) {
   }
 
   return trimmed;
+}
+
+export function personNameField(value, name = 'Name') {
+  const text = stringField(value, name, {
+    max: PERSON_NAME_MAX_LENGTH,
+    required: true,
+  });
+  const normalized = normalizePersonName(text);
+
+  if (normalized.length < PERSON_NAME_MIN_LENGTH) {
+    throw new HttpError(
+      400,
+      `${name} must be at least ${PERSON_NAME_MIN_LENGTH} characters.`
+    );
+  }
+
+  if (!isValidPersonName(normalized)) {
+    throw new HttpError(
+      400,
+      `${name} can only contain letters, spaces, hyphens, apostrophes and periods.`
+    );
+  }
+
+  return normalized;
 }
 
 export function integerField(
