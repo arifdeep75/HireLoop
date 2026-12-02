@@ -1,24 +1,53 @@
 import nodemailer from 'nodemailer';
 
-const isProduction = process.env.NODE_ENV === 'production';
+function getSmtpConfig() {
+  return {
+    host: process.env.SMTP_HOST || '',
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: process.env.SMTP_SECURE === 'true',
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.MAIL_FROM || process.env.SMTP_USER || '',
+  };
+}
 
-const smtpHost = process.env.SMTP_HOST;
-const smtpUser = process.env.SMTP_USER;
-const smtpPass = process.env.SMTP_PASS;
+function isProduction() {
+  return process.env.NODE_ENV === 'production';
+}
 
-export const isMailConfigured = Boolean(smtpHost && smtpUser && smtpPass);
+export function isMailConfigured() {
+  const { host, user, pass } = getSmtpConfig();
+
+  return Boolean(host && user && pass);
+}
+
+export function getMailStatus() {
+  const { host, user, from } = getSmtpConfig();
+
+  return {
+    configured: isMailConfigured(),
+    host: host || null,
+    user: user || null,
+    from: from || null,
+  };
+}
 
 let transporter = null;
+let transporterKey = '';
 
 function getTransporter() {
-  if (!transporter) {
+  const config = getSmtpConfig();
+  const key = `${config.host}:${config.port}:${config.user}`;
+
+  if (!transporter || key !== transporterKey) {
+    transporterKey = key;
     transporter = nodemailer.createTransport({
-      host: smtpHost,
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: process.env.SMTP_SECURE === 'true',
+      host: config.host,
+      port: config.port,
+      secure: config.secure,
       auth: {
-        user: smtpUser,
-        pass: smtpPass,
+        user: config.user,
+        pass: config.pass,
       },
     });
   }
@@ -26,20 +55,38 @@ function getTransporter() {
   return transporter;
 }
 
+export async function verifyMailConnection() {
+  if (!isMailConfigured()) {
+    return { configured: false, ok: false };
+  }
+
+  try {
+    await getTransporter().verify();
+    return { configured: true, ok: true };
+  } catch (error) {
+    return { configured: true, ok: false, error: error.message };
+  }
+}
+
 export async function sendMail({ to, subject, text, html }) {
-  if (!isMailConfigured) {
-    if (isProduction) {
+  if (!isMailConfigured()) {
+    if (isProduction()) {
       throw new Error('SMTP email delivery is not configured.');
     }
 
+    console.log('');
+    console.log('[email:dev] SMTP is not configured - printing the email instead.');
+    console.log('[email:dev] Set SMTP_HOST, SMTP_USER and SMTP_PASS in server/.env');
     console.log(`[email:dev] to=${to}`);
     console.log(`[email:dev] subject=${subject}`);
     console.log(text);
     return { dev: true };
   }
 
+  const config = getSmtpConfig();
+
   return getTransporter().sendMail({
-    from: process.env.MAIL_FROM || smtpUser,
+    from: config.from || config.user,
     to,
     subject,
     text,
@@ -99,5 +146,5 @@ export async function sendOtpEmail({ email, otp, type }) {
     </div>
   `;
 
-  await sendMail({ to: email, subject: copy.subject, text, html });
+  return sendMail({ to: email, subject: copy.subject, text, html });
 }

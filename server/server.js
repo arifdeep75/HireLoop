@@ -18,6 +18,7 @@ import savedJobsRouter from './routes/saved-jobs.js';
 import applicationsRouter from './routes/applications.js';
 import recruiterApplicationsRouter from './routes/recruiter-applications.js';
 import notificationsRouter from './routes/notifications.js';
+import { getMailStatus, verifyMailConnection } from './services/mailer.js';
 
 dotenv.config();
 
@@ -101,6 +102,29 @@ async function startServer() {
     app.listen(PORT, '0.0.0.0', () => {
       console.log(`HireLoop server running on port ${PORT}`);
     });
+
+    const mail = getMailStatus();
+
+    if (!mail.configured) {
+      console.log(
+        'Email delivery: SMTP not configured - OTP codes will print to this terminal.'
+      );
+      console.log(
+        'Email delivery: set SMTP_HOST, SMTP_USER and SMTP_PASS in server/.env to send real email.'
+      );
+    } else {
+      console.log(`Email delivery: SMTP via ${mail.host} as ${mail.user}`);
+
+      const result = await verifyMailConnection();
+
+      if (result.ok) {
+        console.log('Email delivery: SMTP connection verified successfully.');
+      } else {
+        console.error(
+          `Email delivery: SMTP connection failed - ${result.error}`
+        );
+      }
+    }
   } catch (error) {
     console.error('Database connection failed:', error.message);
   }

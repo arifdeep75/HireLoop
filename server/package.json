@@ -10,7 +10,8 @@
     "auth:migrate": "better-auth migrate --config ./auth.js",
     "auth:check": "better-auth check --config ./auth.js",
     "db:migrate:app": "node db/apply-migrations.js",
-    "admin:promote": "node scripts/promote-admin.js"
+    "admin:promote": "node scripts/promote-admin.js",
+    "mail:check": "node scripts/check-mail.js"
   },
   "keywords": [],
   "author": "",

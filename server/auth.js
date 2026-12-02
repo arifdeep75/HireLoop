@@ -90,7 +90,13 @@ export const auth = betterAuth({
         try {
           await sendOtpEmail({ email, otp, type });
         } catch (error) {
-          console.error('Failed to send email OTP', error);
+          console.error(
+            `Failed to send ${type} OTP to ${email}: ${error.message}`
+          );
+
+          if (type === 'forget-password' || type === 'sign-in') {
+            throw error;
+          }
         }
       },
     }),
