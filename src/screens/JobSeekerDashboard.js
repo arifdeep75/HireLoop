@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 
+import NotificationsBell from '../components/NotificationsBell';
 import colors from '../constants/colors';
 import { formatSalaryRange, jobTypeLabel } from '../constants/jobs';
 import { useAuth } from '../context/AuthContext';
@@ -25,14 +26,17 @@ export default function JobSeekerDashboard({ navigation }) {
   const [savedJobs, setSavedJobs] = useState([]);
   const [jobs, setJobs] = useState([]);
   const [jobsLoading, setJobsLoading] = useState(true);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const firstName = user?.name?.trim().split(/\s+/)[0];
 
   const loadJobs = useCallback(async () => {
-    const [jobsResult, savedResult] = await Promise.allSettled([
-      apiFetch('/api/jobs?limit=3'),
-      apiFetch('/api/saved-jobs/ids'),
-    ]);
+    const [jobsResult, savedResult, notificationsResult] =
+      await Promise.allSettled([
+        apiFetch('/api/jobs?limit=3'),
+        apiFetch('/api/saved-jobs/ids'),
+        apiFetch('/api/notifications'),
+      ]);
 
     if (jobsResult.status === 'fulfilled') {
       setJobs(jobsResult.value.jobs ?? []);
@@ -40,6 +44,10 @@ export default function JobSeekerDashboard({ navigation }) {
 
     if (savedResult.status === 'fulfilled') {
       setSavedJobs(savedResult.value.jobIds ?? []);
+    }
+
+    if (notificationsResult.status === 'fulfilled') {
+      setUnreadCount(notificationsResult.value.unreadCount ?? 0);
     }
 
     setJobsLoading(false);
@@ -109,9 +117,15 @@ export default function JobSeekerDashboard({ navigation }) {
             </Text>
           </View>
 
-          <TouchableOpacity style={styles.profile} onPress={handleLogout}>
-            <Text style={styles.profileText}>👤</Text>
-          </TouchableOpacity>
+          <View style={styles.headerActions}>
+            <NotificationsBell
+              count={unreadCount}
+              onPress={() => navigation.navigate('Notifications')}
+            />
+            <TouchableOpacity style={styles.profile} onPress={handleLogout}>
+              <Text style={styles.profileText}>👤</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Welcome Banner */}
@@ -322,6 +336,12 @@ const styles = StyleSheet.create({
     color: colors.secondaryText,
     marginTop: 5,
     fontSize: 13,
+  },
+
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
 
   profile: {

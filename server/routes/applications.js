@@ -10,8 +10,9 @@ import {
   listAppliedJobIds,
   listApplicationsBySeeker,
 } from '../services/applications.js';
-import { getPublicJobById } from '../services/jobs.js';
+import { getPublicJobById, getJobOwnerUserId } from '../services/jobs.js';
 import { ensureSeekerProfile } from '../services/profiles.js';
+import { createNotification } from '../services/notifications.js';
 import { HttpError } from '../utils/http-error.js';
 import { positiveId } from '../utils/validation.js';
 
@@ -68,7 +69,7 @@ router.post('/', async (req, res) => {
   const jobId = positiveId(req.body.jobId, 'Job id');
   const seekerId = await getSeekerId(req.user.id);
 
-  await requireVisibleJob(jobId);
+  const job = await requireVisibleJob(jobId);
 
   if (await getApplicationForJob(seekerId, jobId)) {
     throw new HttpError(409, 'You have already applied to this job.');
@@ -76,6 +77,12 @@ router.post('/', async (req, res) => {
 
   try {
     const application = await createApplication(seekerId, jobId);
+    const recruiterUserId = await getJobOwnerUserId(jobId);
+
+    await createNotification(
+      recruiterUserId,
+      `${req.user.name} applied for "${job.title}".`
+    ).catch(() => {});
 
     return res.status(201).json({ success: true, application });
   } catch (error) {

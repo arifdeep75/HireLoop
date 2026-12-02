@@ -10,6 +10,7 @@ import {
   updateApplicationStatus,
 } from '../services/applications.js';
 import { getCompanyByRecruiterId } from '../services/companies.js';
+import { createNotification } from '../services/notifications.js';
 import {
   ensureRecruiterProfile,
   getSeekerProfileById,
@@ -39,6 +40,15 @@ const RECRUITER_STATUSES = [
   'hired',
   'rejected',
 ];
+
+const STATUS_LABELS = {
+  reviewed: 'Reviewed',
+  shortlisted: 'Shortlisted',
+  interview: 'Interview',
+  offered: 'Offered',
+  hired: 'Hired',
+  rejected: 'Rejected',
+};
 
 router.use(requireAuth, requireRole(ROLES.RECRUITER));
 
@@ -147,6 +157,11 @@ router.patch('/:id/status', async (req, res) => {
   }
 
   await updateApplicationStatus(id, status);
+
+  await createNotification(
+    application.seekerUserId,
+    `Your application for "${application.jobTitle}" is now ${STATUS_LABELS[status]}.`
+  ).catch(() => {});
 
   return res.json({
     success: true,

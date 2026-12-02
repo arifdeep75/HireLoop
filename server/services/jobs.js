@@ -202,6 +202,19 @@ export async function deleteJob(id) {
   return result.affectedRows > 0;
 }
 
+export async function getJobOwnerUserId(jobId) {
+  const [rows] = await db.query(
+    `select r.user_id as userId
+     from jobs j
+     inner join companies c on c.id = j.company_id
+     inner join recruiters r on r.id = c.recruiter_id
+     where j.id = ?`,
+    [jobId]
+  );
+
+  return rows[0]?.userId ?? null;
+}
+
 export async function searchJobs({
   search,
   categoryId,

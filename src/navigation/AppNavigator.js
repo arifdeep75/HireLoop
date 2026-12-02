@@ -27,6 +27,7 @@ import JobDetailScreen from '../screens/JobDetailScreen';
 import SavedJobsScreen from '../screens/SavedJobsScreen';
 import ApplicationsScreen from '../screens/ApplicationsScreen';
 import ApplicationDetailScreen from '../screens/ApplicationDetailScreen';
+import NotificationsScreen from '../screens/NotificationsScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -80,6 +81,10 @@ export default function AppNavigator() {
                 name="ApplicantDetail"
                 component={ApplicantDetailScreen}
               />
+              <Stack.Screen
+                name="Notifications"
+                component={NotificationsScreen}
+              />
             </>
           ) : user.role === 'admin' ? (
             <Stack.Screen
@@ -112,6 +117,10 @@ export default function AppNavigator() {
               <Stack.Screen
                 name="ApplicationDetail"
                 component={ApplicationDetailScreen}
+              />
+              <Stack.Screen
+                name="Notifications"
+                component={NotificationsScreen}
               />
             </>
           )

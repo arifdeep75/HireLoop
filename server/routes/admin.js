@@ -8,6 +8,7 @@ import {
   getCompanyWithRecruiterById,
   listCompanies,
 } from '../services/companies.js';
+import { createNotification } from '../services/notifications.js';
 import { HttpError } from '../utils/http-error.js';
 import { positiveId } from '../utils/validation.js';
 
@@ -59,13 +60,27 @@ router.patch('/companies/:id/approval', async (req, res) => {
     );
   }
 
-  const [result] = await db.query(
-    'update companies set approval_status = ? where id = ?',
-    [status, id]
-  );
+  const company = await getCompanyWithRecruiterById(id);
 
-  if (result.affectedRows === 0) {
+  if (!company) {
     throw new HttpError(404, 'Company not found.');
+  }
+
+  await db.query('update companies set approval_status = ? where id = ?', [
+    status,
+    id,
+  ]);
+
+  if (
+    status !== company.approvalStatus &&
+    (status === 'approved' || status === 'rejected')
+  ) {
+    const message =
+      status === 'approved'
+        ? `Your company "${company.name}" has been approved. You can now post jobs.`
+        : `Your company "${company.name}" was rejected. Update it and resubmit for review.`;
+
+    await createNotification(company.recruiterUserId, message).catch(() => {});
   }
 
   return res.json({
