@@ -164,3 +164,28 @@ export function urlField(value, name, { max = 512 } = {}) {
 
   return text;
 }
+
+export function enumField(value, name, allowed, { required = false } = {}) {
+  if (value === undefined) {
+    if (required) {
+      throw new HttpError(400, `${name} is required.`);
+    }
+    return undefined;
+  }
+
+  if (value === null || value === '') {
+    if (required) {
+      throw new HttpError(400, `${name} is required.`);
+    }
+    return null;
+  }
+
+  if (typeof value !== 'string' || !allowed.includes(value)) {
+    throw new HttpError(
+      400,
+      `${name} must be one of: ${allowed.join(', ')}.`
+    );
+  }
+
+  return value;
+}

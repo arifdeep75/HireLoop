@@ -1,0 +1,15 @@
+insert ignore into `job_categories` (`name`) values
+  ('Software Development'),
+  ('Design'),
+  ('Marketing'),
+  ('Sales'),
+  ('Customer Support'),
+  ('Finance & Accounting'),
+  ('Human Resources'),
+  ('Operations'),
+  ('Data & Analytics'),
+  ('Product Management'),
+  ('Engineering'),
+  ('Education & Training'),
+  ('Healthcare'),
+  ('Administration');

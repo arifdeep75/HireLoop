@@ -150,7 +150,7 @@ export default function RecruiterDashboard({ navigation }) {
         <View style={styles.actionsContainer}>
           <TouchableOpacity
             style={styles.primaryAction}
-            onPress={() => alert('Create Job feature coming soon!')}
+            onPress={() => navigation.navigate('JobForm')}
           >
             <Text style={styles.actionIcon}>＋</Text>
             <View>
@@ -173,7 +173,7 @@ export default function RecruiterDashboard({ navigation }) {
 
             <TouchableOpacity
               style={styles.secondaryAction}
-              onPress={() => alert('Manage Jobs feature coming soon!')}
+              onPress={() => navigation.navigate('RecruiterJobs')}
             >
               <Text style={styles.secondaryIcon}>📋</Text>
               <Text style={styles.secondaryTitle}>Manage Jobs</Text>
@@ -217,7 +217,7 @@ export default function RecruiterDashboard({ navigation }) {
 
         <TouchableOpacity
           style={styles.navItem}
-          onPress={() => alert('Jobs feature coming soon!')}
+          onPress={() => navigation.navigate('RecruiterJobs')}
         >
           <Text style={styles.navIcon}>▤</Text>
           <Text style={styles.navText}>Jobs</Text>

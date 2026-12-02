@@ -18,6 +18,8 @@ import RecruiterDashboard from '../screens/RecruiterDashboard';
 import AdminDashboard from '../screens/AdminDashboard';
 import SeekerProfileScreen from '../screens/SeekerProfileScreen';
 import RecruiterProfileScreen from '../screens/RecruiterProfileScreen';
+import RecruiterJobsScreen from '../screens/RecruiterJobsScreen';
+import JobFormScreen from '../screens/JobFormScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -58,6 +60,11 @@ export default function AppNavigator() {
                 name="Profile"
                 component={RecruiterProfileScreen}
               />
+              <Stack.Screen
+                name="RecruiterJobs"
+                component={RecruiterJobsScreen}
+              />
+              <Stack.Screen name="JobForm" component={JobFormScreen} />
             </>
           ) : user.role === 'admin' ? (
             <Stack.Screen

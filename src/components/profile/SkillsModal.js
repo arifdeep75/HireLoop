@@ -15,10 +15,13 @@ import PrimaryButton from './PrimaryButton';
 
 export default function SkillsModal({
   visible,
+  title = 'Manage Skills',
   allSkills,
   selectedIds,
   saving,
-  creating,
+  creating = false,
+  allowCreate = true,
+  saveLabel = 'Save Skills',
   onClose,
   onSave,
   onCreateSkill,
@@ -37,7 +40,7 @@ export default function SkillsModal({
   const handleAddSkill = async () => {
     const name = newSkillName.trim();
 
-    if (!name || creating) {
+    if (!allowCreate || !onCreateSkill || !name || creating) {
       return;
     }
 
@@ -54,45 +57,49 @@ export default function SkillsModal({
   return (
     <ModalSheet
       visible={visible}
-      title="Manage Skills"
+      title={title}
       onClose={onClose}
       footer={
         <PrimaryButton
-          label="Save Skills"
+          label={saveLabel}
           onPress={() => onSave(selected)}
           loading={saving}
         />
       }
     >
-      <View style={styles.addRow}>
-        <TextInput
-          style={styles.addInput}
-          value={newSkillName}
-          onChangeText={setNewSkillName}
-          placeholder="Add a new skill"
-          placeholderTextColor="#999"
-          maxLength={100}
-          returnKeyType="done"
-          onSubmitEditing={handleAddSkill}
-        />
-        <TouchableOpacity
-          style={styles.addButton}
-          onPress={handleAddSkill}
-          disabled={creating}
-        >
-          {creating ? (
-            <ActivityIndicator color={colors.white} size="small" />
-          ) : (
-            <Text style={styles.addButtonText}>Add</Text>
-          )}
-        </TouchableOpacity>
-      </View>
+      {allowCreate ? (
+        <View style={styles.addRow}>
+          <TextInput
+            style={styles.addInput}
+            value={newSkillName}
+            onChangeText={setNewSkillName}
+            placeholder="Add a new skill"
+            placeholderTextColor="#999"
+            maxLength={100}
+            returnKeyType="done"
+            onSubmitEditing={handleAddSkill}
+          />
+          <TouchableOpacity
+            style={styles.addButton}
+            onPress={handleAddSkill}
+            disabled={creating}
+          >
+            {creating ? (
+              <ActivityIndicator color={colors.white} size="small" />
+            ) : (
+              <Text style={styles.addButtonText}>Add</Text>
+            )}
+          </TouchableOpacity>
+        </View>
+      ) : null}
 
       <Text style={styles.hint}>Tap a skill to select or remove it.</Text>
 
       {allSkills.length === 0 ? (
         <Text style={styles.emptyText}>
-          No skills in the list yet. Add one above.
+          {allowCreate
+            ? 'No skills in the list yet. Add one above.'
+            : 'No skills in the list yet.'}
         </Text>
       ) : (
         allSkills.map((skill) => {
