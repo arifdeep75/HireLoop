@@ -237,11 +237,14 @@ export default function JobSeekerDashboard({ navigation }) {
             key={title}
             style={styles.navItem}
             onPress={() => {
+              if (title === 'Profile') {
+                navigation.navigate('Profile');
+                return;
+              }
+
               setActiveTab(title);
 
-              if (title === 'Profile') {
-                alert('Profile screen coming soon.');
-              } else if (title === 'Applications') {
+              if (title === 'Applications') {
                 alert('Applications screen coming soon.');
               } else if (title === 'Saved') {
                 alert(`You have saved ${savedJobs.length} jobs.`);

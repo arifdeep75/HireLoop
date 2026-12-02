@@ -196,7 +196,7 @@ export default function RecruiterDashboard({ navigation }) {
 
         <TouchableOpacity
           style={styles.navItem}
-          onPress={() => alert('Profile feature coming soon!')}
+          onPress={() => navigation.navigate('Profile')}
         >
           <Text style={styles.navIcon}>○</Text>
           <Text style={styles.navText}>Profile</Text>

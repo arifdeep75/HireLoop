@@ -8,7 +8,8 @@
     "dev": "nodemon server.js",
     "auth:generate": "better-auth generate --config ./auth.js --output ./db/schema.sql --yes",
     "auth:migrate": "better-auth migrate --config ./auth.js",
-    "auth:check": "better-auth check --config ./auth.js"
+    "auth:check": "better-auth check --config ./auth.js",
+    "db:migrate:app": "node db/apply-migrations.js"
   },
   "keywords": [],
   "author": "",

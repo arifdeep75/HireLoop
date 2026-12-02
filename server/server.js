@@ -7,6 +7,8 @@ import { toNodeHandler } from 'better-auth/node';
 import db from './config/db.js';
 import { auth } from './auth.js';
 import { requireAuth } from './middleware/auth.js';
+import profileRouter from './routes/profile.js';
+import skillsRouter from './routes/skills.js';
 
 dotenv.config();
 
@@ -45,6 +47,30 @@ app.get('/api/me', requireAuth, (req, res) => {
       id: req.auth.session.id,
       expiresAt: req.auth.session.expiresAt,
     },
+  });
+});
+
+app.use('/api/profile', profileRouter);
+app.use('/api/skills', skillsRouter);
+
+app.use((error, req, res, next) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  const status =
+    Number.isInteger(error.status) && error.status >= 400
+      ? error.status
+      : 500;
+
+  if (status >= 500) {
+    console.error(error);
+  }
+
+  return res.status(status).json({
+    success: false,
+    message:
+      status >= 500 ? 'Internal server error.' : error.message,
   });
 });
 
