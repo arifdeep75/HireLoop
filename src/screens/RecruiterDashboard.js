@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -9,13 +9,41 @@ import {
   StatusBar,
   Alert,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 
 import colors from '../constants/colors';
 import { useAuth } from '../context/AuthContext';
+import { apiFetch } from '../lib/api';
+
+const COMPANY_STATUS = {
+  pending: { text: '● Pending Verification', color: '#C58A2B' },
+  approved: { text: '● Approved', color: '#2F6B4F' },
+  rejected: { text: '● Rejected', color: '#A33A32' },
+};
 
 export default function RecruiterDashboard({ navigation }) {
   const { user, signOut } = useAuth();
+  const [company, setCompany] = useState(null);
   const firstName = user?.name?.trim().split(/\s+/)[0];
+
+  const loadCompany = useCallback(async () => {
+    try {
+      const data = await apiFetch('/api/companies/me');
+      setCompany(data.company ?? null);
+    } catch {
+      // The dashboard still works if the company request fails.
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadCompany();
+    }, [loadCompany])
+  );
+
+  const companyStatus = company
+    ? COMPANY_STATUS[company.approvalStatus]
+    : { text: '● Not set up yet', color: colors.secondaryText };
 
   const handleLogout = () => {
     Alert.alert('Log Out', 'Are you sure you want to log out?', [
@@ -78,18 +106,27 @@ export default function RecruiterDashboard({ navigation }) {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.companyCard}>
+        <TouchableOpacity
+          style={styles.companyCard}
+          onPress={() => navigation.navigate('Profile')}
+        >
           <View style={styles.companyIcon}>
-            <Text style={styles.companyIconText}>H</Text>
+            <Text style={styles.companyIconText}>
+              {(company?.name || 'H').charAt(0).toUpperCase()}
+            </Text>
           </View>
 
           <View style={styles.companyInfo}>
-            <Text style={styles.companyName}>HireLoop Company</Text>
-            <Text style={styles.companyStatus}>● Pending Verification</Text>
+            <Text style={styles.companyName}>
+              {company?.name || 'Set up your company'}
+            </Text>
+            <Text style={[styles.companyStatus, { color: companyStatus.color }]}>
+              {companyStatus.text}
+            </Text>
           </View>
 
           <Text style={styles.arrow}>›</Text>
-        </View>
+        </TouchableOpacity>
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Overview</Text>

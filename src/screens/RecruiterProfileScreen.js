@@ -14,18 +14,54 @@ import {
 import colors from '../constants/colors';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
+import FormField from '../components/profile/FormField';
 import PrimaryButton from '../components/profile/PrimaryButton';
+
+const STATUS_META = {
+  pending: {
+    label: 'Pending approval',
+    background: '#F3E8C8',
+    color: '#8A6A16',
+  },
+  approved: {
+    label: 'Approved',
+    background: '#DDEBE2',
+    color: '#2F6B4F',
+  },
+  rejected: {
+    label: 'Rejected',
+    background: '#F3DAD7',
+    color: '#A33A32',
+  },
+};
+
+const STATUS_HINT = {
+  pending:
+    'Your company is waiting for admin approval. You can publish jobs after approval.',
+  approved: 'Your company is approved. You can publish jobs.',
+  rejected:
+    'Your company was rejected. Update the name and resubmit for approval.',
+};
 
 export default function RecruiterProfileScreen({ navigation }) {
   const { user, signOut } = useAuth();
   const [profile, setProfile] = useState(null);
+  const [company, setCompany] = useState(null);
+  const [companyName, setCompanyName] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [savingCompany, setSavingCompany] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const data = await apiFetch('/api/profile');
-      setProfile(data.profile);
+      const [profileData, companyData] = await Promise.all([
+        apiFetch('/api/profile'),
+        apiFetch('/api/companies/me'),
+      ]);
+
+      setProfile(profileData.profile);
+      setCompany(companyData.company);
+      setCompanyName(companyData.company?.name ?? '');
       setLoadError('');
     } catch (error) {
       setLoadError(error.message || 'Could not load your profile.');
@@ -60,7 +96,40 @@ export default function RecruiterProfileScreen({ navigation }) {
     ]);
   };
 
+  const saveCompany = async () => {
+    const name = companyName.trim();
+
+    if (!name) {
+      Alert.alert('Missing Company Name', 'Please enter your company name.');
+      return;
+    }
+
+    setSavingCompany(true);
+
+    try {
+      const data = await apiFetch('/api/companies/me', {
+        method: 'PUT',
+        body: { name },
+      });
+
+      setCompany(data.company);
+      setCompanyName(data.company?.name ?? name);
+
+      Alert.alert(
+        'Saved',
+        data.company?.approvalStatus === 'approved'
+          ? 'Your company details are saved.'
+          : 'Your company has been submitted for admin approval.'
+      );
+    } catch (error) {
+      Alert.alert('Could Not Save Company', error.message);
+    } finally {
+      setSavingCompany(false);
+    }
+  };
+
   const initials = (user?.name || 'R').trim().charAt(0).toUpperCase();
+  const statusMeta = company ? STATUS_META[company.approvalStatus] : null;
 
   return (
     <View style={styles.container}>
@@ -90,7 +159,11 @@ export default function RecruiterProfileScreen({ navigation }) {
           <Text style={styles.errorText}>{loadError}</Text>
           <PrimaryButton
             label="Try Again"
-            onPress={load}
+            onPress={() => {
+              setLoading(true);
+              setLoadError('');
+              load();
+            }}
             style={styles.retryButton}
           />
         </View>
@@ -98,6 +171,7 @@ export default function RecruiterProfileScreen({ navigation }) {
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
         >
           <View style={styles.identityCard}>
             <View style={styles.avatar}>
@@ -118,11 +192,57 @@ export default function RecruiterProfileScreen({ navigation }) {
             <View style={styles.companyIcon}>
               <Text style={styles.companyIconText}>🏢</Text>
             </View>
-            <Text style={styles.cardTitle}>Company profile</Text>
+
+            {company ? (
+              <View style={styles.statusRow}>
+                <View
+                  style={[
+                    styles.statusChip,
+                    { backgroundColor: statusMeta.background },
+                  ]}
+                >
+                  <Text
+                    style={[styles.statusText, { color: statusMeta.color }]}
+                  >
+                    {statusMeta.label}
+                  </Text>
+                </View>
+              </View>
+            ) : null}
+
             <Text style={styles.cardText}>
-              Company details and admin approval will be added in the next
-              milestone. After approval, you will be able to publish jobs.
+              {company
+                ? STATUS_HINT[company.approvalStatus]
+                : 'Add your company to start posting jobs. An admin must approve it before jobs go live.'}
             </Text>
+
+            <View style={styles.form}>
+              <FormField
+                label="Company Name *"
+                value={companyName}
+                onChangeText={setCompanyName}
+                placeholder="e.g. TechNova Ltd"
+                maxLength={200}
+              />
+            </View>
+
+            {company ? (
+              <Text style={styles.note}>
+                Changing your company name sends it back for admin approval.
+              </Text>
+            ) : null}
+
+            <PrimaryButton
+              label={
+                company?.approvalStatus === 'rejected'
+                  ? 'Resubmit for Approval'
+                  : company
+                    ? 'Save Company'
+                    : 'Create Company'
+              }
+              onPress={saveCompany}
+              loading={savingCompany}
+            />
           </View>
 
           {profile?.id ? (
@@ -280,16 +400,33 @@ const styles = StyleSheet.create({
   companyIconText: {
     fontSize: 22,
   },
-  cardTitle: {
-    color: colors.primary,
-    fontSize: 15,
+  statusRow: {
+    flexDirection: 'row',
+    marginBottom: 10,
+  },
+  statusChip: {
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  statusText: {
+    fontSize: 11,
     fontWeight: '800',
   },
   cardText: {
     color: colors.secondaryText,
     fontSize: 12,
     lineHeight: 19,
-    marginTop: 7,
+  },
+  form: {
+    marginTop: 16,
+  },
+  note: {
+    color: colors.secondaryText,
+    fontSize: 10,
+    lineHeight: 16,
+    marginTop: -4,
+    marginBottom: 16,
   },
   profileId: {
     color: colors.secondaryText,

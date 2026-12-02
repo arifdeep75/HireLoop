@@ -9,7 +9,8 @@
     "auth:generate": "better-auth generate --config ./auth.js --output ./db/schema.sql --yes",
     "auth:migrate": "better-auth migrate --config ./auth.js",
     "auth:check": "better-auth check --config ./auth.js",
-    "db:migrate:app": "node db/apply-migrations.js"
+    "db:migrate:app": "node db/apply-migrations.js",
+    "admin:promote": "node scripts/promote-admin.js"
   },
   "keywords": [],
   "author": "",

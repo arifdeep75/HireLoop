@@ -9,6 +9,8 @@ import { auth } from './auth.js';
 import { requireAuth } from './middleware/auth.js';
 import profileRouter from './routes/profile.js';
 import skillsRouter from './routes/skills.js';
+import companiesRouter from './routes/companies.js';
+import adminRouter from './routes/admin.js';
 
 dotenv.config();
 
@@ -52,6 +54,8 @@ app.get('/api/me', requireAuth, (req, res) => {
 
 app.use('/api/profile', profileRouter);
 app.use('/api/skills', skillsRouter);
+app.use('/api/companies', companiesRouter);
+app.use('/api/admin', adminRouter);
 
 app.use((error, req, res, next) => {
   if (res.headersSent) {
