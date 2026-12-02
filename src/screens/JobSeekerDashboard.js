@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
   View,
   Text,
@@ -9,48 +9,41 @@ import {
   StyleSheet,
   StatusBar,
   Alert,
+  ActivityIndicator,
 } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 
 import colors from '../constants/colors';
+import { formatSalaryRange, jobTypeLabel } from '../constants/jobs';
 import { useAuth } from '../context/AuthContext';
-
-const jobs = [
-  {
-    id: 1,
-    title: 'Frontend Developer',
-    company: 'TechNova',
-    location: 'Dhaka, Bangladesh',
-    salary: '৳25k - ৳40k',
-    type: 'Full Time',
-    logo: '💻',
-  },
-  {
-    id: 2,
-    title: 'UI/UX Designer',
-    company: 'Creative Studio',
-    location: 'Remote',
-    salary: '৳20k - ৳35k',
-    type: 'Remote',
-    logo: '🎨',
-  },
-  {
-    id: 3,
-    title: 'React Native Developer',
-    company: 'Appify Ltd.',
-    location: 'Dhaka, Bangladesh',
-    salary: '৳30k - ৳50k',
-    type: 'Full Time',
-    logo: '📱',
-  },
-];
+import { apiFetch } from '../lib/api';
 
 export default function JobSeekerDashboard({ navigation }) {
   const { user, signOut } = useAuth();
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState('Home');
   const [savedJobs, setSavedJobs] = useState([]);
+  const [jobs, setJobs] = useState([]);
+  const [jobsLoading, setJobsLoading] = useState(true);
 
   const firstName = user?.name?.trim().split(/\s+/)[0];
+
+  const loadJobs = useCallback(async () => {
+    try {
+      const data = await apiFetch('/api/jobs?limit=3');
+      setJobs(data.jobs ?? []);
+    } catch {
+      // The dashboard still works if the recommended list fails.
+    } finally {
+      setJobsLoading(false);
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadJobs();
+    }, [loadJobs])
+  );
 
   const handleLogout = () => {
     Alert.alert('Log Out', 'Are you sure you want to log out?', [
@@ -68,11 +61,9 @@ export default function JobSeekerDashboard({ navigation }) {
     ]);
   };
 
-  const filteredJobs = jobs.filter((job) =>
-    `${job.title} ${job.company}`
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
+  const openJobs = (searchTerm = '') => {
+    navigation.navigate('Jobs', { search: searchTerm });
+  };
 
   const toggleSave = (id) => {
     setSavedJobs((previous) =>
@@ -132,7 +123,13 @@ export default function JobSeekerDashboard({ navigation }) {
             placeholderTextColor="#999"
             value={search}
             onChangeText={setSearch}
+            onSubmitEditing={() => openJobs(search.trim())}
+            returnKeyType="search"
           />
+
+          <TouchableOpacity onPress={() => openJobs(search.trim())}>
+            <Text style={styles.searchAction}>Go</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Categories */}
@@ -152,7 +149,9 @@ export default function JobSeekerDashboard({ navigation }) {
             <TouchableOpacity
               key={title}
               style={styles.category}
-              onPress={() => setSearch(title === 'Development' ? 'Developer' : title)}
+              onPress={() =>
+                openJobs(title === 'Development' ? 'Developer' : title)
+              }
             >
               <Text style={styles.categoryIcon}>{icon}</Text>
               <Text style={styles.categoryText}>{title}</Text>
@@ -166,31 +165,39 @@ export default function JobSeekerDashboard({ navigation }) {
             Recommended Jobs
           </Text>
 
-          <Text style={styles.seeAll}>See all</Text>
+          <TouchableOpacity onPress={() => openJobs('')}>
+            <Text style={styles.seeAll}>See all</Text>
+          </TouchableOpacity>
         </View>
 
-        {filteredJobs.length === 0 ? (
+        {jobsLoading ? (
+          <ActivityIndicator color={colors.primary} style={styles.jobsLoader} />
+        ) : jobs.length === 0 ? (
           <Text style={styles.emptyText}>
-            No jobs found. Try another search.
+            No jobs posted yet. Check back soon.
           </Text>
         ) : (
-          filteredJobs.map((job) => (
-            <View key={job.id} style={styles.jobCard}>
+          jobs.map((job) => (
+            <TouchableOpacity
+              key={job.id}
+              style={styles.jobCard}
+              onPress={() =>
+                navigation.navigate('JobDetail', { jobId: job.id })
+              }
+            >
               <View style={styles.jobTop}>
                 <View style={styles.companyLogo}>
                   <Text style={styles.companyLogoText}>
-                    {job.logo}
+                    {(job.companyName || 'H').charAt(0).toUpperCase()}
                   </Text>
                 </View>
 
                 <View style={styles.jobInfo}>
                   <Text style={styles.jobTitle}>{job.title}</Text>
-                  <Text style={styles.company}>{job.company}</Text>
+                  <Text style={styles.company}>{job.companyName}</Text>
                 </View>
 
-                <TouchableOpacity
-                  onPress={() => toggleSave(job.id)}
-                >
+                <TouchableOpacity onPress={() => toggleSave(job.id)}>
                   <Text style={styles.saveIcon}>
                     {savedJobs.includes(job.id) ? '❤️' : '♡'}
                   </Text>
@@ -198,25 +205,27 @@ export default function JobSeekerDashboard({ navigation }) {
               </View>
 
               <Text style={styles.location}>
-                📍 {job.location}
+                📍 {job.location || 'Location not specified'}
               </Text>
 
               <View style={styles.jobBottom}>
                 <View style={styles.jobTags}>
-                  <Text style={styles.tag}>{job.type}</Text>
-                  <Text style={styles.salary}>{job.salary}</Text>
+                  <Text style={styles.tag}>{jobTypeLabel(job.jobType)}</Text>
+                  <Text style={styles.salary}>
+                    {formatSalaryRange(job.salaryMin, job.salaryMax)}
+                  </Text>
                 </View>
 
                 <TouchableOpacity
                   style={styles.applyButton}
                   onPress={() =>
-                    alert(`You selected ${job.title}. Application feature coming soon!`)
+                    navigation.navigate('JobDetail', { jobId: job.id })
                   }
                 >
-                  <Text style={styles.applyText}>Apply</Text>
+                  <Text style={styles.applyText}>View</Text>
                 </TouchableOpacity>
               </View>
-            </View>
+            </TouchableOpacity>
           ))
         )}
 
@@ -371,6 +380,17 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     color: colors.primary,
+  },
+
+  searchAction: {
+    color: colors.primary,
+    fontSize: 12,
+    fontWeight: '800',
+    paddingLeft: 10,
+  },
+
+  jobsLoader: {
+    marginVertical: 24,
   },
 
   categories: {

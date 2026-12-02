@@ -201,3 +201,128 @@ export async function deleteJob(id) {
   const [result] = await db.query('delete from jobs where id = ?', [id]);
   return result.affectedRows > 0;
 }
+
+export async function searchJobs({
+  search,
+  categoryId,
+  jobType,
+  experienceLevel,
+  location,
+  page,
+  limit,
+}) {
+  const conditions = [
+    "j.status = 'published'",
+    "comp.approval_status = 'approved'",
+  ];
+  const params = [];
+
+  if (search) {
+    const like = `%${search}%`;
+    conditions.push(
+      '(j.title like ? or comp.name like ? or j.description like ?)'
+    );
+    params.push(like, like, like);
+  }
+
+  if (categoryId) {
+    conditions.push('j.category_id = ?');
+    params.push(categoryId);
+  }
+
+  if (jobType) {
+    conditions.push('j.job_type = ?');
+    params.push(jobType);
+  }
+
+  if (experienceLevel) {
+    conditions.push('j.experience_level = ?');
+    params.push(experienceLevel);
+  }
+
+  if (location) {
+    conditions.push('j.location like ?');
+    params.push(`%${location}%`);
+  }
+
+  const whereSql = conditions.join(' and ');
+
+  const [[countRow]] = await db.query(
+    `select count(*) as total
+     from jobs j
+     inner join companies comp on comp.id = j.company_id
+     where ${whereSql}`,
+    params
+  );
+
+  const total = countRow.total;
+  const offset = (page - 1) * limit;
+
+  const [rows] = await db.query(
+    `select
+       j.id,
+       j.title,
+       j.location,
+       j.job_type as jobType,
+       j.experience_level as experienceLevel,
+       j.salary_min as salaryMin,
+       j.salary_max as salaryMax,
+       date_format(j.deadline, '%Y-%m-%d') as deadline,
+       j.created_at as createdAt,
+       j.category_id as categoryId,
+       c.name as categoryName,
+       comp.id as companyId,
+       comp.name as companyName,
+       (select count(*) from job_skills js where js.job_id = j.id)
+         as skillCount
+     from jobs j
+     inner join companies comp on comp.id = j.company_id
+     inner join job_categories c on c.id = j.category_id
+     where ${whereSql}
+     order by j.created_at desc
+     limit ? offset ?`,
+    [...params, limit, offset]
+  );
+
+  return { jobs: rows, total };
+}
+
+export async function getPublicJobById(id) {
+  const [rows] = await db.query(
+    `select
+       j.id,
+       j.company_id as companyId,
+       comp.name as companyName,
+       j.category_id as categoryId,
+       c.name as categoryName,
+       j.title,
+       j.description,
+       j.location,
+       j.job_type as jobType,
+       j.experience_level as experienceLevel,
+       j.salary_min as salaryMin,
+       j.salary_max as salaryMax,
+       date_format(j.deadline, '%Y-%m-%d') as deadline,
+       j.status,
+       j.created_at as createdAt,
+       j.updated_at as updatedAt
+     from jobs j
+     inner join companies comp on comp.id = j.company_id
+     inner join job_categories c on c.id = j.category_id
+     where j.id = ?
+       and j.status = 'published'
+       and comp.approval_status = 'approved'`,
+    [id]
+  );
+
+  const job = rows[0];
+
+  if (!job) {
+    return null;
+  }
+
+  return {
+    ...job,
+    skills: await getJobSkills(id),
+  };
+}

@@ -20,6 +20,8 @@ import SeekerProfileScreen from '../screens/SeekerProfileScreen';
 import RecruiterProfileScreen from '../screens/RecruiterProfileScreen';
 import RecruiterJobsScreen from '../screens/RecruiterJobsScreen';
 import JobFormScreen from '../screens/JobFormScreen';
+import JobsScreen from '../screens/JobsScreen';
+import JobDetailScreen from '../screens/JobDetailScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -80,6 +82,11 @@ export default function AppNavigator() {
               <Stack.Screen
                 name="Profile"
                 component={SeekerProfileScreen}
+              />
+              <Stack.Screen name="Jobs" component={JobsScreen} />
+              <Stack.Screen
+                name="JobDetail"
+                component={JobDetailScreen}
               />
             </>
           )
