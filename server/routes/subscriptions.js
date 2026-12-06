@@ -133,7 +133,13 @@ router.post('/checkout', async (req, res) => {
     );
   }
 
-  const session = await createCheckoutSession({ user: req.user, plan });
+  const baseUrl =
+    process.env.PUBLIC_SERVER_URL || `${req.protocol}://${req.get('host')}`;
+  const session = await createCheckoutSession({
+    user: req.user,
+    plan,
+    baseUrl,
+  });
 
   return res.json({
     success: true,

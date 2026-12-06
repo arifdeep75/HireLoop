@@ -51,8 +51,8 @@ export function getServerBaseUrl() {
   return base.replace(/\/+$/, '');
 }
 
-export async function createCheckoutSession({ user, plan }) {
-  const baseUrl = getServerBaseUrl();
+export async function createCheckoutSession({ user, plan, baseUrl }) {
+  const resolvedBaseUrl = (baseUrl || getServerBaseUrl()).replace(/\/+$/, '');
 
   return stripeRequest('/checkout/sessions', {
     method: 'POST',
@@ -67,8 +67,8 @@ export async function createCheckoutSession({ user, plan }) {
       'line_items[0][price_data][unit_amount]': String(plan.priceCents),
       'line_items[0][price_data][recurring][interval]': plan.billingInterval,
       'line_items[0][price_data][product_data][name]': `HireLoop ${plan.name}`,
-      success_url: `${baseUrl}/api/subscriptions/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${baseUrl}/api/subscriptions/checkout/cancel`,
+      success_url: `${resolvedBaseUrl}/api/subscriptions/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${resolvedBaseUrl}/api/subscriptions/checkout/cancel`,
     },
   });
 }
