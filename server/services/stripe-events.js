@@ -11,6 +11,28 @@ import {
   retrieveStripeSubscription,
 } from './stripe.js';
 
+function toDate(seconds) {
+  const value = Number(seconds);
+
+  return Number.isFinite(value) && value > 0
+    ? new Date(value * 1000)
+    : null;
+}
+
+// Newer Stripe API versions move billing periods onto subscription items.
+function getSubscriptionPeriod(subscription) {
+  const item = subscription?.items?.data?.[0];
+
+  return {
+    currentPeriodStart: toDate(
+      subscription?.current_period_start ?? item?.current_period_start
+    ),
+    currentPeriodEnd: toDate(
+      subscription?.current_period_end ?? item?.current_period_end
+    ),
+  };
+}
+
 export async function activateFromSession(session) {
   const userId = session?.metadata?.userId || session?.client_reference_id;
   const planId = Number(session?.metadata?.planId);
@@ -37,12 +59,7 @@ export async function activateFromSession(session) {
     stripeSubscriptionId: session.subscription,
     stripeCustomerId:
       typeof session.customer === 'string' ? session.customer : null,
-    currentPeriodStart: stripeSubscription
-      ? new Date(stripeSubscription.current_period_start * 1000)
-      : null,
-    currentPeriodEnd: stripeSubscription
-      ? new Date(stripeSubscription.current_period_end * 1000)
-      : null,
+    ...getSubscriptionPeriod(stripeSubscription),
     status: 'active',
   });
 
@@ -89,12 +106,7 @@ export async function handleStripeEvent(event) {
 
     await updateSubscriptionByStripeId(subscription.id, {
       status,
-      currentPeriodStart: subscription.current_period_start
-        ? new Date(subscription.current_period_start * 1000)
-        : null,
-      currentPeriodEnd: subscription.current_period_end
-        ? new Date(subscription.current_period_end * 1000)
-        : null,
+      ...getSubscriptionPeriod(subscription),
     });
     return;
   }

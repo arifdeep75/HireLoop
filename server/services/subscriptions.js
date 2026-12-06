@@ -184,7 +184,8 @@ export async function recordStripeSubscription({
     await db.query(
       `update subscriptions
        set plan_id = ?, status = ?, stripe_customer_id = coalesce(?, stripe_customer_id),
-           current_period_start = ?, current_period_end = ?
+           current_period_start = coalesce(?, current_period_start),
+           current_period_end = coalesce(?, current_period_end)
        where id = ?`,
       [
         planId,
@@ -232,7 +233,9 @@ export async function updateSubscriptionByStripeId(
 ) {
   const [result] = await db.query(
     `update subscriptions
-     set status = ?, current_period_start = ?, current_period_end = ?
+     set status = ?,
+         current_period_start = coalesce(?, current_period_start),
+         current_period_end = coalesce(?, current_period_end)
      where stripe_subscription_id = ?`,
     [status, currentPeriodStart, currentPeriodEnd, stripeSubscriptionId]
   );
