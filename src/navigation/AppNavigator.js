@@ -31,6 +31,7 @@ import SavedJobsScreen from '../screens/SavedJobsScreen';
 import ApplicationsScreen from '../screens/ApplicationsScreen';
 import ApplicationDetailScreen from '../screens/ApplicationDetailScreen';
 import NotificationsScreen from '../screens/NotificationsScreen';
+import PlansScreen from '../screens/PlansScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -88,6 +89,7 @@ export default function AppNavigator() {
                 name="Notifications"
                 component={NotificationsScreen}
               />
+              <Stack.Screen name="Plans" component={PlansScreen} />
               <Stack.Screen
                 name="VerifyEmail"
                 component={VerifyEmailScreen}
@@ -129,6 +131,7 @@ export default function AppNavigator() {
                 name="Notifications"
                 component={NotificationsScreen}
               />
+              <Stack.Screen name="Plans" component={PlansScreen} />
               <Stack.Screen
                 name="VerifyEmail"
                 component={VerifyEmailScreen}

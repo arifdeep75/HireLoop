@@ -18,7 +18,10 @@ import savedJobsRouter from './routes/saved-jobs.js';
 import applicationsRouter from './routes/applications.js';
 import recruiterApplicationsRouter from './routes/recruiter-applications.js';
 import notificationsRouter from './routes/notifications.js';
+import subscriptionsRouter from './routes/subscriptions.js';
+import { stripeWebhookHandler } from './middleware/stripe-webhook.js';
 import { getMailStatus, verifyMailConnection } from './services/mailer.js';
+import { HttpError } from './utils/http-error.js';
 
 dotenv.config();
 
@@ -32,6 +35,13 @@ app.use(cors({
 
 // Better Auth route — must be before express.json()
 app.all('/api/auth/*splat', toNodeHandler(auth));
+
+// Stripe signature verification needs the raw body — register before express.json().
+app.post(
+  '/api/subscriptions/webhook',
+  express.raw({ type: 'application/json' }),
+  stripeWebhookHandler
+);
 
 app.use(express.json());
 
@@ -71,6 +81,7 @@ app.use('/api/saved-jobs', savedJobsRouter);
 app.use('/api/applications', applicationsRouter);
 app.use('/api/recruiter/applications', recruiterApplicationsRouter);
 app.use('/api/notifications', notificationsRouter);
+app.use('/api/subscriptions', subscriptionsRouter);
 
 app.use((error, req, res, next) => {
   if (res.headersSent) {
@@ -82,14 +93,16 @@ app.use((error, req, res, next) => {
       ? error.status
       : 500;
 
-  if (status >= 500) {
+  if (status >= 500 && !(error instanceof HttpError)) {
     console.error(error);
   }
 
   return res.status(status).json({
     success: false,
     message:
-      status >= 500 ? 'Internal server error.' : error.message,
+      error instanceof HttpError || status < 500
+        ? error.message
+        : 'Internal server error.',
   });
 });
 

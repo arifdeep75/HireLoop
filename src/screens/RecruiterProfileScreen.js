@@ -251,6 +251,23 @@ export default function RecruiterProfileScreen({ navigation }) {
             </Text>
           ) : null}
 
+          <TouchableOpacity
+            style={styles.plansCard}
+            onPress={() => navigation.navigate('Plans')}
+            activeOpacity={0.8}
+          >
+            <View style={styles.plansIcon}>
+              <Text style={styles.plansIconText}>★</Text>
+            </View>
+            <View style={styles.plansInfo}>
+              <Text style={styles.plansTitle}>Plans & Billing</Text>
+              <Text style={styles.plansSubtitle}>
+                View your plan, upgrade, or manage payments.
+              </Text>
+            </View>
+            <Text style={styles.plansChevron}>›</Text>
+          </TouchableOpacity>
+
           <PrimaryButton
             label="Log Out"
             variant="outline"
@@ -433,6 +450,48 @@ const styles = StyleSheet.create({
     fontSize: 10,
     textAlign: 'center',
     marginTop: 14,
+  },
+  plansCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 14,
+    marginTop: 18,
+  },
+  plansIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#E8EEE7',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  plansIconText: {
+    color: colors.primary,
+    fontSize: 18,
+    fontWeight: '800',
+  },
+  plansInfo: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  plansTitle: {
+    color: colors.primary,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  plansSubtitle: {
+    color: colors.secondaryText,
+    fontSize: 11,
+    marginTop: 3,
+  },
+  plansChevron: {
+    color: colors.secondaryText,
+    fontSize: 22,
+    marginLeft: 8,
   },
   logoutButton: {
     marginTop: 26,

@@ -553,6 +553,25 @@ export default function SeekerProfileScreen({ navigation }) {
             </View>
           )}
 
+          <SectionHeader title="Membership" />
+
+          <TouchableOpacity
+            style={styles.plansCard}
+            onPress={() => navigation.navigate('Plans')}
+            activeOpacity={0.8}
+          >
+            <View style={styles.plansIcon}>
+              <Text style={styles.plansIconText}>★</Text>
+            </View>
+            <View style={styles.plansInfo}>
+              <Text style={styles.plansTitle}>Plans & Billing</Text>
+              <Text style={styles.plansSubtitle}>
+                View your plan, upgrade, or manage payments.
+              </Text>
+            </View>
+            <Text style={styles.plansChevron}>›</Text>
+          </TouchableOpacity>
+
           <View style={styles.bottomSpace} />
         </ScrollView>
       )}
@@ -802,6 +821,47 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontSize: 11,
     fontWeight: '700',
+  },
+  plansCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.white,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: 14,
+  },
+  plansIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: '#E8EEE7',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  plansIconText: {
+    color: colors.primary,
+    fontSize: 18,
+    fontWeight: '800',
+  },
+  plansInfo: {
+    flex: 1,
+    marginLeft: 12,
+  },
+  plansTitle: {
+    color: colors.primary,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  plansSubtitle: {
+    color: colors.secondaryText,
+    fontSize: 11,
+    marginTop: 3,
+  },
+  plansChevron: {
+    color: colors.secondaryText,
+    fontSize: 22,
+    marginLeft: 8,
   },
   bottomSpace: {
     height: 24,
