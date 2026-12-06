@@ -120,21 +120,28 @@ async function startServer() {
 
     if (!mail.configured) {
       console.log(
-        'Email delivery: SMTP not configured - OTP codes will print to this terminal.'
+        'Email delivery: not configured - OTP codes will print to this terminal.'
       );
       console.log(
-        'Email delivery: set SMTP_HOST, SMTP_USER and SMTP_PASS in server/.env to send real email.'
+        'Email delivery: set RESEND_API_KEY (or STMP_API_KEY) in server/.env to send real email.'
       );
     } else {
-      console.log(`Email delivery: SMTP via ${mail.host} as ${mail.user}`);
+      const label =
+        mail.provider === 'resend'
+          ? `Resend API as ${mail.from}`
+          : `SMTP via ${mail.host} as ${mail.user}`;
+
+      console.log(`Email delivery: ${label}`);
 
       const result = await verifyMailConnection();
 
       if (result.ok) {
-        console.log('Email delivery: SMTP connection verified successfully.');
+        console.log(
+          `Email delivery: ${mail.provider} is ready.`
+        );
       } else {
         console.error(
-          `Email delivery: SMTP connection failed - ${result.error}`
+          `Email delivery: ${mail.provider} connection failed - ${result.error}`
         );
       }
     }

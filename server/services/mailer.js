@@ -1,5 +1,7 @@
 import nodemailer from 'nodemailer';
 
+const RESEND_API = 'https://api.resend.com';
+
 function getSmtpConfig() {
   return {
     host: process.env.SMTP_HOST || '',
@@ -11,24 +13,63 @@ function getSmtpConfig() {
   };
 }
 
+function getResendKey() {
+  return (
+    process.env.RESEND_API_KEY ||
+    process.env.STMP_API_KEY ||
+    process.env.SMTP_API_KEY ||
+    ''
+  ).trim();
+}
+
+function getMailFrom() {
+  const configured = (process.env.MAIL_FROM || '').trim();
+
+  if (configured) {
+    return configured;
+  }
+
+  const smtp = getSmtpConfig();
+
+  if (smtp.user) {
+    return smtp.user;
+  }
+
+  return 'HireLoop <onboarding@resend.dev>';
+}
+
 function isProduction() {
   return process.env.NODE_ENV === 'production';
 }
 
-export function isMailConfigured() {
+export function getMailProvider() {
+  if (getResendKey()) {
+    return 'resend';
+  }
+
   const { host, user, pass } = getSmtpConfig();
 
-  return Boolean(host && user && pass);
+  if (host && user && pass) {
+    return 'smtp';
+  }
+
+  return 'none';
+}
+
+export function isMailConfigured() {
+  return getMailProvider() !== 'none';
 }
 
 export function getMailStatus() {
-  const { host, user, from } = getSmtpConfig();
+  const provider = getMailProvider();
+  const { host, user } = getSmtpConfig();
 
   return {
-    configured: isMailConfigured(),
-    host: host || null,
-    user: user || null,
-    from: from || null,
+    configured: provider !== 'none',
+    provider,
+    host: provider === 'smtp' ? host || null : null,
+    user: provider === 'smtp' ? user || null : null,
+    from: provider === 'none' ? null : getMailFrom(),
   };
 }
 
@@ -56,31 +97,75 @@ function getTransporter() {
 }
 
 export async function verifyMailConnection() {
-  if (!isMailConfigured()) {
+  const provider = getMailProvider();
+
+  if (provider === 'none') {
     return { configured: false, ok: false };
+  }
+
+  if (provider === 'resend') {
+    // Sending-only Resend keys cannot list domains, so the real validation is
+    // the first send. Here we only confirm a key is present.
+    return { configured: true, provider, ok: true };
   }
 
   try {
     await getTransporter().verify();
-    return { configured: true, ok: true };
+    return { configured: true, provider, ok: true };
   } catch (error) {
-    return { configured: true, ok: false, error: error.message };
+    return { configured: true, provider, ok: false, error: error.message };
   }
 }
 
-export async function sendMail({ to, subject, text, html }) {
-  if (!isMailConfigured()) {
+async function sendWithResend({ to, subject, text, html, replyTo }) {
+  const from = getMailFrom();
+
+  const response = await fetch(`${RESEND_API}/emails`, {
+    method: 'POST',
+    headers: {
+      authorization: `Bearer ${getResendKey()}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: [to],
+      subject,
+      ...(text ? { text } : {}),
+      ...(html ? { html } : {}),
+      ...(replyTo ? { reply_to: replyTo } : {}),
+    }),
+  });
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(
+      data?.message || `Resend email request failed (${response.status}).`
+    );
+  }
+
+  return data;
+}
+
+export async function sendMail({ to, subject, text, html, replyTo }) {
+  const provider = getMailProvider();
+
+  if (provider === 'none') {
     if (isProduction()) {
-      throw new Error('SMTP email delivery is not configured.');
+      throw new Error('Email delivery is not configured.');
     }
 
     console.log('');
-    console.log('[email:dev] SMTP is not configured - printing the email instead.');
-    console.log('[email:dev] Set SMTP_HOST, SMTP_USER and SMTP_PASS in server/.env');
+    console.log('[email:dev] Email is not configured - printing the email instead.');
+    console.log('[email:dev] Set RESEND_API_KEY (or STMP_API_KEY) in server/.env');
     console.log(`[email:dev] to=${to}`);
     console.log(`[email:dev] subject=${subject}`);
     console.log(text);
     return { dev: true };
+  }
+
+  if (provider === 'resend') {
+    return sendWithResend({ to, subject, text, html, replyTo });
   }
 
   const config = getSmtpConfig();
@@ -91,6 +176,7 @@ export async function sendMail({ to, subject, text, html }) {
     subject,
     text,
     html,
+    ...(replyTo ? { replyTo } : {}),
   });
 }
 
