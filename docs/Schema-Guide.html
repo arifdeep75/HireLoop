@@ -1,0 +1,2584 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>HireLoop — Database Schema Reference</title>
+<style>
+  @page { size: A4; margin: 15mm 12mm 17mm 12mm; }
+  @page :first { margin: 0; }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Nirmala UI', 'Segoe UI', 'Noto Sans Bengali', sans-serif;
+    color: #1F2937;
+    font-size: 9.2pt;
+    line-height: 1.45;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* ---------- cover ---------- */
+  .cover {
+    width: 210mm;
+    height: 297mm;
+    background:
+      radial-gradient(circle at 82% 12%, rgba(90, 160, 120, .28), transparent 34%),
+      radial-gradient(circle at 12% 88%, rgba(217, 178, 106, .16), transparent 30%),
+      linear-gradient(152deg, #0F241C 0%, #173B2C 55%, #0C1E17 100%);
+    color: #F8FAF9;
+    padding: 30mm 24mm 22mm;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .cover::after {
+    content: '';
+    position: absolute;
+    inset: 14mm;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 4mm;
+    pointer-events: none;
+  }
+  .cover-mark {
+    width: 17mm; height: 17mm;
+    border-radius: 4mm;
+    background: linear-gradient(145deg, #2F6B4F, #1C352B);
+    border: 1px solid rgba(217,178,106,.55);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17pt; font-weight: 800; color: #E8C98B;
+    letter-spacing: .5pt;
+    margin-bottom: 18mm;
+  }
+  .cover-kicker {
+    font-size: 8.5pt; letter-spacing: 3.2pt; font-weight: 700;
+    color: #D9B26A; text-transform: uppercase;
+    margin-bottom: 4mm;
+  }
+  .cover h1 {
+    font-size: 46pt; line-height: 1; margin: 0 0 4mm;
+    font-weight: 800; letter-spacing: -.6pt;
+  }
+  .cover-sub {
+    font-size: 17pt; font-weight: 600; color: #D7E7DE;
+    margin-bottom: 3mm;
+  }
+  .cover-bn {
+    font-size: 11.5pt; color: #A9C5B6; max-width: 135mm;
+    line-height: 1.7; margin-bottom: 14mm;
+  }
+  .cover-line {
+    width: 26mm; height: 1.2mm; background: #D9B26A; border-radius: 1mm;
+    margin-bottom: 12mm;
+  }
+  .cover-stats {
+    display: flex; gap: 4mm; margin-bottom: 12mm;
+  }
+  .stat {
+    flex: 1;
+    background: rgba(255,255,255,.055);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 3mm;
+    padding: 5mm 4mm;
+  }
+  .stat b { display: block; font-size: 20pt; line-height: 1; color: #fff; }
+  .stat span { font-size: 8pt; color: #A9C5B6; letter-spacing: .4pt; }
+  .cover-meta {
+    margin-top: auto;
+    padding-top: 6mm;
+    border-top: 1px solid rgba(255,255,255,.14);
+    font-size: 8.8pt; color: #B9D2C5; line-height: 1.8;
+  }
+  .cover-meta b { color: #fff; font-weight: 600; }
+  .cover-note {
+    font-size: 8pt; color: #89A899; margin-top: 4mm; line-height: 1.7;
+  }
+  .cover-note b { color: #D9B26A; }
+
+  /* ---------- contents ---------- */
+  .contents { break-before: page; }
+  .doc-title {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    border-bottom: 1.6mm solid #1C352B; padding-bottom: 3mm; margin-bottom: 5mm;
+  }
+  .doc-title h1 { font-size: 19pt; margin: 0; color: #12291F; letter-spacing: -.2pt; }
+  .doc-title p { margin: 0; font-size: 8.5pt; color: #64748B; text-align: right; line-height: 1.6; }
+  .lede {
+    font-size: 9.4pt; color: #334155; line-height: 1.68;
+    background: #F6F9F7; border-left: 1.2mm solid #2F6B4F;
+    padding: 3mm 4.5mm; border-radius: 0 2mm 2mm 0; margin: 0 0 4.5mm;
+  }
+  .glance {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-bottom: 5mm;
+  }
+  .glance div {
+    border: 1px solid #E2E8F0; border-radius: 2.5mm; padding: 3mm 3.5mm;
+    background: #fff;
+  }
+  .glance b { display: block; font-size: 14pt; color: #1C352B; line-height: 1; }
+  .glance span { font-size: 7.4pt; color: #64748B; letter-spacing: .3pt; }
+
+  .toc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 4.5mm; }
+  .toc-group {
+    border: 1px solid #E2E8F0; border-radius: 2.5mm; padding: 2.8mm 3.5mm 1.8mm;
+    background: #fff; break-inside: avoid;
+  }
+  .toc-head { display: flex; align-items: baseline; gap: 2mm; border-bottom: 1px solid var(--s); padding-bottom: 1.5mm; margin-bottom: 1.2mm; }
+  .toc-num { font-family: Consolas, monospace; font-size: 8pt; font-weight: 700; color: var(--c); }
+  .toc-head h4 { margin: 0; font-size: 9.2pt; color: #0F172A; flex: 1; }
+  .toc-count { font-size: 7pt; color: #94A3B8; white-space: nowrap; }
+  .toc-group ul { list-style: none; margin: 0; padding: 0; }
+  .toc-group li { display: flex; align-items: center; gap: 2mm; padding: .55mm 0; font-size: 8.3pt; border-bottom: 1px dotted #E2E8F0; }
+  .toc-group li:last-child { border-bottom: none; }
+  .toc-idx { font-family: Consolas, monospace; font-size: 7.2pt; color: var(--c); width: 5mm; }
+  .toc-name { font-family: Consolas, monospace; flex: 1; color: #1E293B; }
+  .toc-cols { font-size: 7pt; color: #94A3B8; }
+
+  .legend {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm 4mm;
+    margin-top: 4mm; padding: 3mm 4mm; border: 1px solid #E2E8F0; border-radius: 2.5mm;
+    background: #FBFDFC; break-inside: avoid;
+  }
+  .legend h5 { grid-column: 1 / -1; margin: 0 0 .5mm; font-size: 8.2pt; letter-spacing: .8pt; color: #1C352B; text-transform: uppercase; }
+  .legend p { margin: 0; font-size: 7.7pt; color: #475569; line-height: 1.55; }
+
+  /* ---------- sections ---------- */
+  .section { break-before: page; }
+  .section-head {
+    display: flex; align-items: flex-start; gap: 4mm;
+    background: linear-gradient(100deg, var(--c) 0%, var(--c) 72%, #ffffff 72%);
+    color: #fff; border-radius: 3mm; padding: 3.6mm 6mm; margin-bottom: 4mm;
+    position: relative; overflow: hidden;
+  }
+  .section-head::after {
+    content: ''; position: absolute; right: -8mm; top: -8mm;
+    width: 34mm; height: 34mm; border-radius: 50%;
+    background: rgba(255,255,255,.07);
+  }
+  .section-num {
+    font-family: Consolas, monospace; font-size: 20pt; font-weight: 700;
+    color: rgba(255,255,255,.45); line-height: 1; padding-top: 1mm;
+  }
+  .section-head h2 { margin: 0 0 1mm; font-size: 15pt; letter-spacing: -.2pt; }
+  .section-head p { margin: 0; font-size: 8.6pt; color: rgba(255,255,255,.75); max-width: 118mm; line-height: 1.6; }
+  .section-chips { margin-left: auto; display: flex; flex-direction: column; gap: 1.5mm; align-items: flex-end; position: relative; z-index: 1; }
+  .section-chips span {
+    font-size: 7.2pt; color: #fff; background: rgba(255,255,255,.16);
+    padding: .6mm 2.4mm; border-radius: 8mm; white-space: nowrap;
+  }
+
+  /* ---------- table card ---------- */
+  .card {
+    border: 1px solid #E2E8F0; border-left: 1.4mm solid var(--c);
+    border-radius: 2.5mm; background: #fff;
+    margin-bottom: 3.5mm; break-inside: avoid; overflow: hidden;
+  }
+  .card-head {
+    display: flex; align-items: center; gap: 2.5mm;
+    background: var(--s); padding: 2mm 4mm;
+    border-bottom: 1px solid #E8EEF3;
+  }
+  .card-idx {
+    font-family: Consolas, monospace; font-size: 8.4pt; font-weight: 700;
+    color: #fff; background: var(--c); border-radius: 1.4mm;
+    padding: .7mm 2mm; line-height: 1.2;
+  }
+  .card-head h3 {
+    margin: 0; font-family: Consolas, monospace; font-size: 12pt;
+    color: #0F172A; letter-spacing: -.1pt;
+  }
+  .tag {
+    font-size: 6.8pt; letter-spacing: .4pt; text-transform: uppercase;
+    color: var(--c); border: 1px solid var(--c); border-radius: 6mm;
+    padding: .3mm 2mm; opacity: .9;
+  }
+  .colcount { margin-left: auto; font-size: 7.4pt; color: #64748B; }
+  .purpose { margin: 1.8mm 4mm 1.4mm; font-size: 8.4pt; color: #334155; line-height: 1.45; }
+
+  .keys {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm;
+    margin: 0 4mm 1.8mm; padding: 1.3mm 3mm;
+    background: #F8FAFC; border: 1px solid #EDF2F7; border-radius: 1.8mm;
+  }
+  .keys div { display: flex; flex-direction: column; gap: .2mm; min-width: 0; }
+  .keys span { font-size: 6.2pt; letter-spacing: .5pt; text-transform: uppercase; color: #94A3B8; }
+  .keys b { font-family: Consolas, monospace; font-size: 7.6pt; color: #1E293B; font-weight: 600; word-break: break-word; }
+
+  table.cols { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  table.cols thead th {
+    background: var(--c); color: #fff; font-size: 7pt; font-weight: 600;
+    letter-spacing: .3pt; text-align: left; padding: 1.2mm 2mm;
+  }
+  table.cols tbody td {
+    padding: .85mm 2mm; border-bottom: 1px solid #EEF2F6;
+    font-size: 8pt; line-height: 1.45; vertical-align: top;
+  }
+  table.cols tbody tr:nth-child(even) td { background: #FBFDFC; }
+  table.cols tbody tr:last-child td { border-bottom: none; }
+  .num { color: #94A3B8; font-size: 7pt; text-align: right; }
+  .cname { font-family: Consolas, monospace; font-size: 8.2pt; color: #0F172A; font-weight: 600; word-break: break-word; }
+  .ctype { font-family: Consolas, monospace; font-size: 7.5pt; color: #64748B; word-break: break-word; }
+  .cdesc { color: #334155; line-height: 1.55; }
+
+  .badge {
+    display: inline-block; font-family: Consolas, monospace; font-size: 6.6pt;
+    font-weight: 700; padding: .3mm 1.4mm; border-radius: 1mm; white-space: nowrap;
+  }
+  .b-pk { background: #FEF3C7; color: #92400E; }
+  .b-fk { background: #DBEAFE; color: #1E40AF; }
+  .b-uk { background: #EDE9FE; color: #5B21B6; }
+  .b-none { color: #CBD5E1; }
+
+  .refs {
+    margin: 0 4mm 2mm; padding-top: 1.3mm; border-top: 1px dashed #E2E8F0;
+    font-size: 7.2pt; color: #64748B;
+  }
+  .refs p { margin: 0 0 .5mm; line-height: 1.45; }
+  .refs b { color: #475569; }
+
+  /* ---------- wide tables / lists ---------- */
+  table.rel { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 4mm; }
+  table.rel thead th {
+    background: #0F172A; color: #fff; font-size: 7.2pt; letter-spacing: .3pt;
+    text-align: left; padding: 1.7mm 2mm; font-weight: 600;
+  }
+  table.rel tbody td { padding: 1.25mm 2mm; border-bottom: 1px solid #EEF2F6; font-size: 8pt; vertical-align: top; }
+  table.rel tbody tr:nth-child(even) td { background: #F8FAFC; }
+  table.rel .mono { font-family: Consolas, monospace; font-size: 7.7pt; color: #0F172A; }
+  table.rel .card-cell { font-family: Consolas, monospace; font-size: 7.4pt; font-weight: 700; color: #1C352B; }
+  table.rel .one { color: #B45309; font-weight: 700; }
+  table.rel .many { color: #047857; font-weight: 700; }
+
+  .subhead { margin: 0 0 2.5mm; font-size: 11pt; color: #12291F; }
+  .subhead span { font-family: Consolas, monospace; font-size: 7.8pt; color: #94A3B8; margin-right: 2mm; }
+  .note {
+    font-size: 8pt; color: #475569; background: #F6F9F7;
+    border: 1px solid #E4EEE8; border-radius: 2mm; padding: 2.2mm 4mm;
+    line-height: 1.55; margin-bottom: 3mm; break-inside: avoid;
+  }
+  .note b { color: #1C352B; }
+
+  .mn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin-bottom: 2.5mm; }
+  .mn-card {
+    border: 1px solid #E2E8F0; border-radius: 2.5mm; padding: 3mm 3.2mm;
+    background: #FBFDFC; break-inside: avoid;
+  }
+  .mn-card .pair { display: flex; align-items: center; gap: 1.2mm; font-family: Consolas, monospace; font-size: 7.6pt; font-weight: 600; color: #0F172A; margin-bottom: .8mm; }
+  .mn-card .pair i { font-style: normal; color: #94A3B8; font-weight: 400; }
+  .mn-card .bridge { display: inline-block; font-family: Consolas, monospace; font-size: 6.6pt; background: #EDF7F1; color: #1C5B41; border-radius: 1mm; padding: .3mm 1.5mm; margin-bottom: 1.2mm; }
+  .mn-card p { margin: 0; font-size: 7.6pt; color: #475569; line-height: 1.5; }
+
+  ul.rules { margin: 0 0 5mm; padding: 0 0 0 5mm; }
+  ul.rules li { font-size: 8.6pt; color: #334155; margin-bottom: 1.6mm; line-height: 1.6; }
+  ul.rules li::marker { color: #2F6B4F; }
+
+  .flow-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .flow {
+    border: 1px solid #E2E8F0; border-radius: 2.5mm; padding: 3.4mm 4mm;
+    background: #fff; break-inside: avoid;
+  }
+  .flow h5 { margin: 0 0 2.2mm; font-size: 9pt; color: #12291F; }
+  .flow ol { list-style: none; margin: 0; padding: 0; }
+  .flow li {
+    position: relative; padding: 1.1mm 0 1.1mm 4.5mm; font-size: 8pt; color: #475569;
+  }
+  .flow li::before {
+    content: ''; position: absolute; left: 0; top: 3.2mm;
+    width: 1.8mm; height: 1.8mm; border-radius: 50%; background: #2F6B4F;
+  }
+  .flow li:not(:last-child)::after {
+    content: ''; position: absolute; left: .78mm; top: 4.6mm;
+    width: .3mm; height: calc(100% - 1mm); background: #D7E7DE;
+  }
+
+  .closing {
+    margin-top: 4mm; padding: 4mm 5mm; border-radius: 2.5mm;
+    background: #12291F; color: #C9DED2; font-size: 8.2pt; line-height: 1.75;
+  }
+  .closing b { color: #E8C98B; }
+
+  @media print {
+    .cover, .section, .card, .toc-group, .mn-card, .flow { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="cover-mark">HL</div>
+  <div class="cover-kicker">Project Documentation</div>
+  <h1>HireLoop</h1>
+  <div class="cover-sub">Database Schema Reference</div>
+  <div class="cover-bn">প্রতিটি table কী কাজ করে, প্রতিটি column কী রাখে, আর সব table কীভাবে একসাথে কাজ করে — সম্পূর্ণ ব্যাখ্যা।</div>
+  <div class="cover-line"></div>
+
+  <div class="cover-stats">
+    <div class="stat"><b>22</b><span>TABLES</span></div>
+    <div class="stat"><b>145</b><span>COLUMNS</span></div>
+    <div class="stat"><b>23</b><span>RELATIONSHIPS</span></div>
+    <div class="stat"><b>7</b><span>DOMAIN GROUPS</span></div>
+  </div>
+
+  <div class="cover-meta">
+    <b>MariaDB 10.11</b> · InnoDB · utf8mb4<br>
+    Database: <b>hireloop</b> &nbsp;·&nbsp; 35 Better Auth columns + 110 application columns<br>
+    Prepared for academic submission &nbsp;·&nbsp; December 2026
+  </div>
+  <div class="cover-note">
+    <b>Read-only documentation.</b> Schema information collected from the live database
+    (information_schema + SHOW CREATE TABLE) and cross-checked with the migration files.
+    কোনো table, column বা data পরিবর্তন করা হয়নি।
+  </div>
+</div>
+
+<div class="contents">
+  <div class="doc-title">
+    <h1>Contents</h1>
+    <p>22 tables · 145 columns<br>4 Better Auth + 18 application tables</p>
+  </div>
+
+  <p class="lede">
+    এই ডকুমেন্টে HireLoop-এর সম্পূর্ণ database structure ব্যাখ্যা করা হয়েছে। প্রতিটি table-এর
+    জন্য আছে — table-টির উদ্দেশ্য, primary/foreign/unique key, প্রতিটি column-এর data type ও কাজ,
+    এবং delete করলে কী হয়। শেষ অংশে আছে সব relationship, many-to-many bridge, business rule
+    এবং data flow। Diagram-এর সাথে মিলিয়ে পড়ার জন্য table নম্বর ব্যবহার করা যায়।
+  </p>
+
+  <div class="glance">
+    <div><b>4</b><span>AUTH TABLES</span></div>
+    <div><b>18</b><span>APP TABLES</span></div>
+    <div><b>35</b><span>AUTH COLUMNS</span></div>
+    <div><b>145</b><span>TOTAL COLUMNS</span></div>
+  </div>
+
+  <div class="toc-grid">
+    <div class="toc-group" style="--c:#1C352B;--s:#F2F7F4">
+      <div class="toc-head">
+        <span class="toc-num">01</span>
+        <h4>Authentication</h4>
+        <span class="toc-count">4 tables · 35 cols</span>
+      </div>
+      <ul>
+        <li><span class="toc-idx">01</span><span class="toc-name">user</span><span class="toc-cols">8</span></li><li><span class="toc-idx">02</span><span class="toc-name">session</span><span class="toc-cols">8</span></li><li><span class="toc-idx">03</span><span class="toc-name">account</span><span class="toc-cols">13</span></li><li><span class="toc-idx">04</span><span class="toc-name">verification</span><span class="toc-cols">6</span></li>
+      </ul>
+    </div>
+    <div class="toc-group" style="--c:#B45309;--s:#FFFAEB">
+      <div class="toc-head">
+        <span class="toc-num">02</span>
+        <h4>Recruiter, Company &amp; Jobs</h4>
+        <span class="toc-count">4 tables · 27 cols</span>
+      </div>
+      <ul>
+        <li><span class="toc-idx">05</span><span class="toc-name">recruiters</span><span class="toc-cols">4</span></li><li><span class="toc-idx">06</span><span class="toc-name">companies</span><span class="toc-cols">6</span></li><li><span class="toc-idx">07</span><span class="toc-name">job_categories</span><span class="toc-cols">3</span></li><li><span class="toc-idx">08</span><span class="toc-name">jobs</span><span class="toc-cols">14</span></li>
+      </ul>
+    </div>
+    <div class="toc-group" style="--c:#1D4ED8;--s:#F3F7FF">
+      <div class="toc-head">
+        <span class="toc-num">03</span>
+        <h4>Seeker Profile</h4>
+        <span class="toc-count">3 tables · 29 cols</span>
+      </div>
+      <ul>
+        <li><span class="toc-idx">09</span><span class="toc-name">job_seekers</span><span class="toc-cols">9</span></li><li><span class="toc-idx">10</span><span class="toc-name">educations</span><span class="toc-cols">9</span></li><li><span class="toc-idx">11</span><span class="toc-name">experiences</span><span class="toc-cols">11</span></li>
+      </ul>
+    </div>
+    <div class="toc-group" style="--c:#6D28D9;--s:#F8F5FF">
+      <div class="toc-head">
+        <span class="toc-num">04</span>
+        <h4>Skills — master ও bridge table</h4>
+        <span class="toc-count">3 tables · 7 cols</span>
+      </div>
+      <ul>
+        <li><span class="toc-idx">12</span><span class="toc-name">skills</span><span class="toc-cols">3</span></li><li><span class="toc-idx">13</span><span class="toc-name">seeker_skills</span><span class="toc-cols">2</span></li><li><span class="toc-idx">14</span><span class="toc-name">job_skills</span><span class="toc-cols">2</span></li>
+      </ul>
+    </div>
+    <div class="toc-group" style="--c:#047857;--s:#F0FDF9">
+      <div class="toc-head">
+        <span class="toc-num">05</span>
+        <h4>Seeker Activity</h4>
+        <span class="toc-count">3 tables · 13 cols</span>
+      </div>
+      <ul>
+        <li><span class="toc-idx">15</span><span class="toc-name">saved_jobs</span><span class="toc-cols">3</span></li><li><span class="toc-idx">16</span><span class="toc-name">applications</span><span class="toc-cols">6</span></li><li><span class="toc-idx">17</span><span class="toc-name">application_status_history</span><span class="toc-cols">4</span></li>
+      </ul>
+    </div>
+    <div class="toc-group" style="--c:#475569;--s:#F8FAFC">
+      <div class="toc-head">
+        <span class="toc-num">06</span>
+        <h4>Notifications &amp; Admin</h4>
+        <span class="toc-count">2 tables · 9 cols</span>
+      </div>
+      <ul>
+        <li><span class="toc-idx">18</span><span class="toc-name">notifications</span><span class="toc-cols">5</span></li><li><span class="toc-idx">19</span><span class="toc-name">admin_logs</span><span class="toc-cols">4</span></li>
+      </ul>
+    </div>
+    <div class="toc-group" style="--c:#BE123C;--s:#FFF1F3">
+      <div class="toc-head">
+        <span class="toc-num">07</span>
+        <h4>Subscriptions &amp; Payments</h4>
+        <span class="toc-count">3 tables · 25 cols</span>
+      </div>
+      <ul>
+        <li><span class="toc-idx">20</span><span class="toc-name">subscription_plans</span><span class="toc-cols">8</span></li><li><span class="toc-idx">21</span><span class="toc-name">subscriptions</span><span class="toc-cols">10</span></li><li><span class="toc-idx">22</span><span class="toc-name">payments</span><span class="toc-cols">7</span></li>
+      </ul>
+    </div></div>
+
+  <div class="legend">
+    <h5>কীভাবে পড়বেন</h5>
+    <p><b>PK</b> — row-কে uniquely চিহ্নিত করে।<br><b>FK</b> — অন্য table-এর PK reference করে।<br><b>UK</b> — একই value দুইবার রাখা যায় না।</p>
+    <p><b>UK*</b> — composite unique key-এর অংশ।<br><b>1:1 / 1:N</b> — একটির সাথে এক / অনেক।<br><b>M:N</b> — bridge table দিয়ে তৈরি।</p>
+    <p><b>CASCADE</b> — parent মুছলে child-ও যায়।<br><b>RESTRICT</b> — child থাকলে delete আটকায়।</p>
+  </div>
+</div>
+
+
+  <section class="section" style="--c:#1C352B;--s:#F2F7F4">
+    <div class="section-head">
+      <span class="section-num">01</span>
+      <div>
+        <h2>Authentication</h2>
+        <p>Login, session, credential ও OTP — Better Auth-এর চারটি মূল table।</p>
+      </div>
+      <div class="section-chips">
+        <span>4 tables</span>
+        <span>35 columns</span>
+      </div>
+    </div>
+    
+  <article class="card" style="--c:#1C352B;--s:#F2F7F4">
+    <header class="card-head">
+      <span class="card-idx">01</span>
+      <h3>user</h3>
+      <span class="tag">Better Auth</span>
+      <span class="colcount">8 columns</span>
+    </header>
+    <p class="purpose">HireLoop-এর কেন্দ্রীয় account table। Seeker, recruiter ও admin — তিন ধরনের user-ই এখানে থাকে। বাকি সব application table কোনো না কোনোভাবে এই table-এর id-এর সাথে যুক্ত।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>—</b></div>
+      <div><span>Unique key</span><b>email</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">varchar(36)</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">প্রতিটি account-এর unique ID (UUID); পুরো database-এর মূল reference।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">name</td>
+        <td class="ctype">varchar(255)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">User-এর পূর্ণ নাম (Bangla/English letters)।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">email</td>
+        <td class="ctype">varchar(255)</td>
+        <td class="ckey"><span class="badge b-uk">UK</span></td>
+        <td class="cdesc">Login email। একই email দিয়ে দুইবার signup করা যায় না।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">emailVerified</td>
+        <td class="ctype">tinyint(1)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Email verify হয়েছে কি না (0 = না, 1 = হ্যাঁ)।</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="cname">image</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Profile image-এর URL; বর্তমানে ব্যবহার হচ্ছে না।</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="cname">createdAt</td>
+        <td class="ctype">timestamp(3)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Account তৈরির সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td class="cname">updatedAt</td>
+        <td class="ctype">timestamp(3)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Account-এর শেষ update-এর সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td class="cname">role</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Role: seeker / recruiter / admin। Access control এটার ওপর নির্ভর করে।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> কোনো FK নেই — এটাই root table।</p>
+      <p><b>Delete behaviour:</b> এই row delete হলে session, account, job_seekers, recruiters, notifications, admin_logs, subscriptions — সব CASCADE delete হয়।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#1C352B;--s:#F2F7F4">
+    <header class="card-head">
+      <span class="card-idx">02</span>
+      <h3>session</h3>
+      <span class="tag">Better Auth</span>
+      <span class="colcount">8 columns</span>
+    </header>
+    <p class="purpose">Login session ধরে রাখে। Mobile app যে token পাঠায়, সেটা এই table-এ যাচাই হয়; session expire হলে আবার login করতে হয়।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>userId</b></div>
+      <div><span>Unique key</span><b>token</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">varchar(36)</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Session-এর unique ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">expiresAt</td>
+        <td class="ctype">timestamp(3)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Session কখন expire হবে।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">token</td>
+        <td class="ctype">varchar(255)</td>
+        <td class="ckey"><span class="badge b-uk">UK</span></td>
+        <td class="cdesc">Login token; প্রতিটি request authenticate করতে ব্যবহৃত হয়।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">createdAt</td>
+        <td class="ctype">timestamp(3)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Session শুরুর সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="cname">updatedAt</td>
+        <td class="ctype">timestamp(3)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">শেষ update-এর সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="cname">ipAddress</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Login করা device-এর IP address।</td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td class="cname">userAgent</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Device / browser-এর তথ্য।</td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td class="cname">userId</td>
+        <td class="ctype">varchar(36)</td>
+        <td class="ckey"><span class="badge b-fk">FK</span></td>
+        <td class="cdesc">কোন user-এর session — user.id-কে reference করে।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> userId → user.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — user delete হলে সব session মুছে যায়।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#1C352B;--s:#F2F7F4">
+    <header class="card-head">
+      <span class="card-idx">03</span>
+      <h3>account</h3>
+      <span class="tag">Better Auth</span>
+      <span class="colcount">13 columns</span>
+    </header>
+    <p class="purpose">Login credential রাখে। Email-password login-এর ক্ষেত্রে password এখানে hash আকারে থাকে — কখনো plain text নয়।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>userId</b></div>
+      <div><span>Unique key</span><b>—</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">varchar(36)</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Account record-এর unique ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">accountId</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Provider-এর account ID; email/password হলে সাধারণত user-এর email।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">providerId</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Login provider; email/password হলে credential।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">userId</td>
+        <td class="ctype">varchar(36)</td>
+        <td class="ckey"><span class="badge b-fk">FK</span></td>
+        <td class="cdesc">কোন user-এর account — user.id।</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="cname">accessToken</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Third-party OAuth access token; এখন খালি।</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="cname">refreshToken</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">OAuth refresh token; এখন খালি।</td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td class="cname">idToken</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">OAuth identity token; এখন খালি।</td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td class="cname">accessTokenExpiresAt</td>
+        <td class="ctype">timestamp(3)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Access token expire হওয়ার সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">9</td>
+        <td class="cname">refreshTokenExpiresAt</td>
+        <td class="ctype">timestamp(3)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Refresh token expire হওয়ার সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">10</td>
+        <td class="cname">scope</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">OAuth permission scope।</td>
+      </tr>
+      <tr>
+        <td class="num">11</td>
+        <td class="cname">password</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Hashed password — কখনো plain text নয়।</td>
+      </tr>
+      <tr>
+        <td class="num">12</td>
+        <td class="cname">createdAt</td>
+        <td class="ctype">timestamp(3)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Account তৈরির সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">13</td>
+        <td class="cname">updatedAt</td>
+        <td class="ctype">timestamp(3)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">শেষ update-এর সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> userId → user.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — user delete হলে credential-ও মুছে যায়।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#1C352B;--s:#F2F7F4">
+    <header class="card-head">
+      <span class="card-idx">04</span>
+      <h3>verification</h3>
+      <span class="tag">Better Auth</span>
+      <span class="colcount">6 columns</span>
+    </header>
+    <p class="purpose">Email OTP, email verification ও password reset-এর সাময়িক record। OTP ১০ মিনিট (600 seconds) পর expire হয় এবং hashed অবস্থায় রাখা হয়।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>—</b></div>
+      <div><span>Unique key</span><b>—</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">varchar(36)</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Verification record-এর unique ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">identifier</td>
+        <td class="ctype">varchar(255)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">কার জন্য — সাধারণত user-এর email; এই column-এ index আছে।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">value</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">OTP বা reset token; config অনুযায়ী hashed।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">expiresAt</td>
+        <td class="ctype">timestamp(3)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">কখন expire হবে (OTP: ১০ মিনিট)।</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="cname">createdAt</td>
+        <td class="ctype">timestamp(3)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">তৈরির সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="cname">updatedAt</td>
+        <td class="ctype">timestamp(3)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">শেষ update-এর সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> সরাসরি FK নেই; identifier-এ email রেখে user-এর সাথে logical connection।</p>
+      <p><b>Delete behaviour:</b> OTP/reset token ব্যবহার বা expire হলে row মুছে যায়।</p>
+    </div>
+  </article>
+  </section>
+  <section class="section" style="--c:#B45309;--s:#FFFAEB">
+    <div class="section-head">
+      <span class="section-num">02</span>
+      <div>
+        <h2>Recruiter, Company &amp; Jobs</h2>
+        <p>Recruiter-এর company, job category এবং job post — job দেখানোর সম্পূর্ণ chain।</p>
+      </div>
+      <div class="section-chips">
+        <span>4 tables</span>
+        <span>27 columns</span>
+      </div>
+    </div>
+    
+  <article class="card" style="--c:#B45309;--s:#FFFAEB">
+    <header class="card-head">
+      <span class="card-idx">05</span>
+      <h3>recruiters</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">4 columns</span>
+    </header>
+    <p class="purpose">Recruiter-এর profile। Signup-এ role recruiter হলে একটি row তৈরি হয়। এক user-এর একটির বেশি recruiter profile থাকতে পারে না।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>user_id</b></div>
+      <div><span>Unique key</span><b>user_id</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Recruiter profile-এর ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">user_id</td>
+        <td class="ctype">varchar(36)</td>
+        <td class="ckey"><span class="badge b-fk">FK · UK</span></td>
+        <td class="cdesc">কোন user-এর recruiter profile — user.id।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">created_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Profile তৈরির সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">updated_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">শেষ update-এর সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> user_id → user.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — user delete হলে profile ও তার company/jobs মুছে যায়।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#B45309;--s:#FFFAEB">
+    <header class="card-head">
+      <span class="card-idx">06</span>
+      <h3>companies</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">6 columns</span>
+    </header>
+    <p class="purpose">Recruiter-এর company। Admin approve করার পরেই company-র job publish করা যায়। এক recruiter-এর একটিমাত্র company থাকে।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>recruiter_id</b></div>
+      <div><span>Unique key</span><b>recruiter_id</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Company-র ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">recruiter_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-fk">FK · UK</span></td>
+        <td class="cdesc">কোন recruiter-এর company — recruiters.id।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">name</td>
+        <td class="ctype">varchar(200)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Company-র নাম।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">approval_status</td>
+        <td class="ctype">enum</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">pending / approved / rejected; default pending।</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="cname">created_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">তৈরির সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="cname">updated_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">শেষ update-এর সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> recruiter_id → recruiters.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — recruiter delete হলে company এবং তার সব job মুছে যায়।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#B45309;--s:#FFFAEB">
+    <header class="card-head">
+      <span class="card-idx">07</span>
+      <h3>job_categories</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">3 columns</span>
+    </header>
+    <p class="purpose">Job category-র master list — ১৪টি seeded (Software Development, Design, Marketing, Sales, Finance &amp; Accounting ইত্যাদি)।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>—</b></div>
+      <div><span>Unique key</span><b>name</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Category-র ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">name</td>
+        <td class="ctype">varchar(100)</td>
+        <td class="ckey"><span class="badge b-uk">UK</span></td>
+        <td class="cdesc">Category-র নাম; duplicate নাম allowed নয়।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">created_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">তৈরির সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> jobs.category_id এই table-কে reference করে।</p>
+      <p><b>Delete behaviour:</b> RESTRICT — কোনো category-তে job থাকলে delete করা যায় না।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#B45309;--s:#FFFAEB">
+    <header class="card-head">
+      <span class="card-idx">08</span>
+      <h3>jobs</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">14 columns</span>
+    </header>
+    <p class="purpose">Recruiter-এর posted job। শুধু approved company-র published job public job list-এ দেখা যায়।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>company_id, category_id</b></div>
+      <div><span>Unique key</span><b>—</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Job-এর ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">company_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-fk">FK</span></td>
+        <td class="cdesc">কোন company job-টি দিয়েছে — companies.id।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">category_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-fk">FK</span></td>
+        <td class="cdesc">Job-এর category — job_categories.id।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">title</td>
+        <td class="ctype">varchar(200)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Job title / পদবি।</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="cname">description</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Job-এর বিস্তারিত বিবরণ।</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="cname">location</td>
+        <td class="ctype">varchar(160)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">কাজের location।</td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td class="cname">job_type</td>
+        <td class="ctype">enum</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">full_time / part_time / contract / internship / freelance; default full_time।</td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td class="cname">experience_level</td>
+        <td class="ctype">enum</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">entry / mid / senior / lead (optional)।</td>
+      </tr>
+      <tr>
+        <td class="num">9</td>
+        <td class="cname">salary_min</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">সর্বনিম্ন salary।</td>
+      </tr>
+      <tr>
+        <td class="num">10</td>
+        <td class="cname">salary_max</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">সর্বোচ্চ salary।</td>
+      </tr>
+      <tr>
+        <td class="num">11</td>
+        <td class="cname">deadline</td>
+        <td class="ctype">date</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">আবেদনের শেষ তারিখ; service layer এটি ব্যবহার করে।</td>
+      </tr>
+      <tr>
+        <td class="num">12</td>
+        <td class="cname">status</td>
+        <td class="ctype">enum</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">published / closed; default published।</td>
+      </tr>
+      <tr>
+        <td class="num">13</td>
+        <td class="cname">created_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Job post তৈরির সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">14</td>
+        <td class="cname">updated_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">শেষ update-এর সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> company_id → companies.id; category_id → job_categories.id</p>
+      <p><b>Delete behaviour:</b> Company delete হলে job CASCADE delete হয়; category delete করা যায় না যদি job ব্যবহার করে (RESTRICT)।</p>
+    </div>
+  </article>
+  </section>
+  <section class="section" style="--c:#1D4ED8;--s:#F3F7FF">
+    <div class="section-head">
+      <span class="section-num">03</span>
+      <div>
+        <h2>Seeker Profile</h2>
+        <p>Job seeker-এর পরিচয়, শিক্ষা ও কাজের অভিজ্ঞতা।</p>
+      </div>
+      <div class="section-chips">
+        <span>3 tables</span>
+        <span>29 columns</span>
+      </div>
+    </div>
+    
+  <article class="card" style="--c:#1D4ED8;--s:#F3F7FF">
+    <header class="card-head">
+      <span class="card-idx">09</span>
+      <h3>job_seekers</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">9 columns</span>
+    </header>
+    <p class="purpose">Job seeker-এর মূল profile। Signup-এ role seeker হলে একটি row তৈরি হয়। CV link, headline, bio, phone ও location এখানে থাকে।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>user_id</b></div>
+      <div><span>Unique key</span><b>user_id</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Seeker profile-এর ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">user_id</td>
+        <td class="ctype">varchar(36)</td>
+        <td class="ckey"><span class="badge b-fk">FK · UK</span></td>
+        <td class="cdesc">কোন user-এর seeker profile — user.id।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">cv_url</td>
+        <td class="ctype">varchar(512)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">CV-এর link (file upload নয়)।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">headline</td>
+        <td class="ctype">varchar(160)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Short professional headline।</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="cname">bio</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">নিজের সম্পর্কে বিবরণ।</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="cname">phone</td>
+        <td class="ctype">varchar(32)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Phone number।</td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td class="cname">location</td>
+        <td class="ctype">varchar(160)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">বর্তমান location।</td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td class="cname">created_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">তৈরির সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">9</td>
+        <td class="cname">updated_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">শেষ update-এর সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> user_id → user.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — user delete হলে seeker profile ও তার সব education, experience, skill, saved job, application মুছে যায়।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#1D4ED8;--s:#F3F7FF">
+    <header class="card-head">
+      <span class="card-idx">10</span>
+      <h3>educations</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">9 columns</span>
+    </header>
+    <p class="purpose">Seeker-এর education history। এক seeker-এর একাধিক degree থাকতে পারে।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>seeker_id</b></div>
+      <div><span>Unique key</span><b>—</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Education record-এর ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">seeker_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-fk">FK</span></td>
+        <td class="cdesc">কোন seeker-এর education — job_seekers.id।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">degree</td>
+        <td class="ctype">varchar(160)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Degree / diploma-র নাম (required)।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">institution</td>
+        <td class="ctype">varchar(200)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">School / college / university-র নাম।</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="cname">field_of_study</td>
+        <td class="ctype">varchar(160)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Subject / field।</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="cname">start_year</td>
+        <td class="ctype">smallint unsigned</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">শুরুর বছর।</td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td class="cname">end_year</td>
+        <td class="ctype">smallint unsigned</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">শেষের বছর।</td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td class="cname">created_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">তৈরির সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">9</td>
+        <td class="cname">updated_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">শেষ update-এর সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> seeker_id → job_seekers.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — seeker profile delete হলে education-ও মুছে যায়।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#1D4ED8;--s:#F3F7FF">
+    <header class="card-head">
+      <span class="card-idx">11</span>
+      <h3>experiences</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">11 columns</span>
+    </header>
+    <p class="purpose">Seeker-এর work experience। বর্তমানে কাজ করলে is_current = 1 এবং end_date খালি থাকে।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>seeker_id</b></div>
+      <div><span>Unique key</span><b>—</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Experience record-এর ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">seeker_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-fk">FK</span></td>
+        <td class="cdesc">কোন seeker-এর experience — job_seekers.id।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">job_title</td>
+        <td class="ctype">varchar(160)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">পদবি (required)।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">company_name</td>
+        <td class="ctype">varchar(200)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">কোম্পানির নাম।</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="cname">location</td>
+        <td class="ctype">varchar(160)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">কাজের location।</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="cname">start_date</td>
+        <td class="ctype">date</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">কাজ শুরুর তারিখ।</td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td class="cname">end_date</td>
+        <td class="ctype">date</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">কাজ শেষের তারিখ; current job হলে খালি।</td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td class="cname">is_current</td>
+        <td class="ctype">tinyint(1)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">এখনও কাজ করছে কি না (0/1)।</td>
+      </tr>
+      <tr>
+        <td class="num">9</td>
+        <td class="cname">description</td>
+        <td class="ctype">text</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">কাজের বিবরণ।</td>
+      </tr>
+      <tr>
+        <td class="num">10</td>
+        <td class="cname">created_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">তৈরির সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">11</td>
+        <td class="cname">updated_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">শেষ update-এর সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> seeker_id → job_seekers.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — seeker delete হলে experience-ও মুছে যায়।</p>
+    </div>
+  </article>
+  </section>
+  <section class="section" style="--c:#6D28D9;--s:#F8F5FF">
+    <div class="section-head">
+      <span class="section-num">04</span>
+      <div>
+        <h2>Skills — master ও bridge table</h2>
+        <p>Skill-এর shared master list এবং seeker/job-এর সাথে many-to-many সংযোগ।</p>
+      </div>
+      <div class="section-chips">
+        <span>3 tables</span>
+        <span>7 columns</span>
+      </div>
+    </div>
+    
+  <article class="card" style="--c:#6D28D9;--s:#F8F5FF">
+    <header class="card-head">
+      <span class="card-idx">12</span>
+      <h3>skills</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">3 columns</span>
+    </header>
+    <p class="purpose">সব skill-এর shared master list — বর্তমানে ২১টি skill আছে (২০টি seeded + ১টি অতিরিক্ত)। Seeker ও job দুটোই একই skill ব্যবহার করে, তাই duplicate নাম DB UNIQUE দিয়ে আটকানো।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>—</b></div>
+      <div><span>Unique key</span><b>name</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Skill-এর ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">name</td>
+        <td class="ctype">varchar(100)</td>
+        <td class="ckey"><span class="badge b-uk">UK</span></td>
+        <td class="cdesc">Skill-এর নাম; duplicate allowed নয়।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">created_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">তৈরির সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> seeker_skills ও job_skills এই table-কে reference করে।</p>
+      <p><b>Delete behaviour:</b> CASCADE — skill delete হলে সব seeker/job mapping মুছে যায়।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#6D28D9;--s:#F8F5FF">
+    <header class="card-head">
+      <span class="card-idx">13</span>
+      <h3>seeker_skills</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">2 columns</span>
+    </header>
+    <p class="purpose">Seeker ↔ Skill many-to-many bridge। Composite PK হওয়ায় একই seeker একই skill দুইবার যোগ করতে পারে না।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>seeker_id + skill_id</b></div>
+      <div><span>Foreign key</span><b>seeker_id, skill_id</b></div>
+      <div><span>Unique key</span><b>—</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">seeker_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK · FK</span></td>
+        <td class="cdesc">কোন seeker — job_seekers.id।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">skill_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK · FK</span></td>
+        <td class="cdesc">কোন skill — skills.id।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> seeker_id → job_seekers.id; skill_id → skills.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — seeker বা skill delete হলে mapping মুছে যায়।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#6D28D9;--s:#F8F5FF">
+    <header class="card-head">
+      <span class="card-idx">14</span>
+      <h3>job_skills</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">2 columns</span>
+    </header>
+    <p class="purpose">Job ↔ Skill many-to-many bridge। একটি job-এ কোন কোন skill দরকার তা এখানে সংরক্ষিত থাকে।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>job_id + skill_id</b></div>
+      <div><span>Foreign key</span><b>job_id, skill_id</b></div>
+      <div><span>Unique key</span><b>—</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">job_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK · FK</span></td>
+        <td class="cdesc">কোন job — jobs.id।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">skill_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK · FK</span></td>
+        <td class="cdesc">কোন skill — skills.id।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> job_id → jobs.id; skill_id → skills.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — job বা skill delete হলে mapping মুছে যায়।</p>
+    </div>
+  </article>
+  </section>
+  <section class="section" style="--c:#047857;--s:#F0FDF9">
+    <div class="section-head">
+      <span class="section-num">05</span>
+      <div>
+        <h2>Seeker Activity</h2>
+        <p>Job save, apply এবং application status-এর সম্পূর্ণ ইতিহাস।</p>
+      </div>
+      <div class="section-chips">
+        <span>3 tables</span>
+        <span>13 columns</span>
+      </div>
+    </div>
+    
+  <article class="card" style="--c:#047857;--s:#F0FDF9">
+    <header class="card-head">
+      <span class="card-idx">15</span>
+      <h3>saved_jobs</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">3 columns</span>
+    </header>
+    <p class="purpose">Seeker-এর bookmark করা job। Composite PK — একই job একবারই save করা যায়।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>seeker_id + job_id</b></div>
+      <div><span>Foreign key</span><b>seeker_id, job_id</b></div>
+      <div><span>Unique key</span><b>—</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">seeker_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK · FK</span></td>
+        <td class="cdesc">কোন seeker save করেছে — job_seekers.id।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">job_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK · FK</span></td>
+        <td class="cdesc">কোন job save হয়েছে — jobs.id।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">saved_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">কখন save করেছে।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> seeker_id → job_seekers.id; job_id → jobs.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — seeker বা job delete হলে bookmark মুছে যায়।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#047857;--s:#F0FDF9">
+    <header class="card-head">
+      <span class="card-idx">16</span>
+      <h3>applications</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">6 columns</span>
+    </header>
+    <p class="purpose">Seeker-এর job application এবং তার বর্তমান status। UNIQUE (seeker_id, job_id) — একই job-এ একবারই apply করা যায়।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>seeker_id, job_id</b></div>
+      <div><span>Unique key</span><b>seeker_id + job_id</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Application-এর ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">seeker_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-fk">FK</span></td>
+        <td class="cdesc">কে apply করেছে — job_seekers.id।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">job_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-fk">FK</span></td>
+        <td class="cdesc">কোন job-এ apply — jobs.id।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">status</td>
+        <td class="ctype">enum</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">pending / reviewed / shortlisted / interview / offered / hired / rejected / withdrawn; default pending।</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="cname">created_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Apply করার সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="cname">updated_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">শেষ status update-এর সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> seeker_id → job_seekers.id; job_id → jobs.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — seeker বা job delete হলে application এবং তার history মুছে যায়।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#047857;--s:#F0FDF9">
+    <header class="card-head">
+      <span class="card-idx">17</span>
+      <h3>application_status_history</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">4 columns</span>
+    </header>
+    <p class="purpose">প্রতিটি status change-এর audit trail — কবে কোন status হয়েছিল তার ইতিহাস।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>application_id</b></div>
+      <div><span>Unique key</span><b>—</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">History record-এর ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">application_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-fk">FK</span></td>
+        <td class="cdesc">কোন application-এর ইতিহাস — applications.id।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">status</td>
+        <td class="ctype">enum</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">সেই মুহূর্তের status (application-এর মতোই ৮টি value)।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">changed_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">কখন status change হয়েছে।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> application_id → applications.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — application delete হলে history-ও মুছে যায়।</p>
+    </div>
+  </article>
+  </section>
+  <section class="section" style="--c:#475569;--s:#F8FAFC">
+    <div class="section-head">
+      <span class="section-num">06</span>
+      <div>
+        <h2>Notifications &amp; Admin</h2>
+        <p>In-app notification এবং admin-এর প্রতিটি কাজের audit trail।</p>
+      </div>
+      <div class="section-chips">
+        <span>2 tables</span>
+        <span>9 columns</span>
+      </div>
+    </div>
+    
+  <article class="card" style="--c:#475569;--s:#F8FAFC">
+    <header class="card-head">
+      <span class="card-idx">18</span>
+      <h3>notifications</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">5 columns</span>
+    </header>
+    <p class="purpose">User-এর in-app notification। Application status change, company approve ইত্যাদি event-এ auto তৈরি হয়; is_read দিয়ে পড়া/না পড়া বোঝা যায়।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>user_id</b></div>
+      <div><span>Unique key</span><b>—</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Notification-এর ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">user_id</td>
+        <td class="ctype">varchar(36)</td>
+        <td class="ckey"><span class="badge b-fk">FK</span></td>
+        <td class="cdesc">কোন user-এর notification — user.id।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">message</td>
+        <td class="ctype">varchar(500)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Notification-এর বার্তা।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">is_read</td>
+        <td class="ctype">tinyint(1)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">পড়া হয়েছে কি না (0/1); default 0।</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="cname">created_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">তৈরির সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> user_id → user.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — user delete হলে notification-ও মুছে যায়।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#475569;--s:#F8FAFC">
+    <header class="card-head">
+      <span class="card-idx">19</span>
+      <h3>admin_logs</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">4 columns</span>
+    </header>
+    <p class="purpose">Admin-এর প্রতিটি কাজের audit log — কে, কী কাজ, কখন করল। Company approve/reject, user delete ইত্যাদি এখানে 기록 হয়।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>admin_id</b></div>
+      <div><span>Unique key</span><b>—</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Log-এর ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">admin_id</td>
+        <td class="ctype">varchar(36)</td>
+        <td class="ckey"><span class="badge b-fk">FK</span></td>
+        <td class="cdesc">কোন admin কাজটি করেছে — user.id।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">action</td>
+        <td class="ctype">varchar(500)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">কী কাজ হয়েছে তার বর্ণনা।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">created_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">কখন হয়েছে; এই column-এ index আছে।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> admin_id → user.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — admin user delete হলে তার log-ও মুছে যায়।</p>
+    </div>
+  </article>
+  </section>
+  <section class="section" style="--c:#BE123C;--s:#FFF1F3">
+    <div class="section-head">
+      <span class="section-num">07</span>
+      <div>
+        <h2>Subscriptions &amp; Payments</h2>
+        <p>Plan, Stripe subscription এবং প্রতিটি payment-এর record।</p>
+      </div>
+      <div class="section-chips">
+        <span>3 tables</span>
+        <span>25 columns</span>
+      </div>
+    </div>
+    
+  <article class="card" style="--c:#BE123C;--s:#FFF1F3">
+    <header class="card-head">
+      <span class="card-idx">20</span>
+      <h3>subscription_plans</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">8 columns</span>
+    </header>
+    <p class="purpose">Subscription plan-এর master list — seeker Free/Plus, recruiter Free/Pro (৪টি seeded)। Price cents-এ রাখা হয় (499 = $4.99)।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>—</b></div>
+      <div><span>Unique key</span><b>target_role + name</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Plan-এর ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">name</td>
+        <td class="ctype">varchar(100)</td>
+        <td class="ckey"><span class="badge b-uk">UK*</span></td>
+        <td class="cdesc">Plan-এর নাম: Free / Plus / Pro।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">target_role</td>
+        <td class="ctype">enum</td>
+        <td class="ckey"><span class="badge b-uk">UK*</span></td>
+        <td class="cdesc">কোন role-এর জন্য: seeker / recruiter।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">price_cents</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">দাম cents-এ (0 = free); default 0।</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="cname">currency</td>
+        <td class="ctype">char(3)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Currency code; default USD।</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="cname">billing_interval</td>
+        <td class="ctype">enum</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">month / year; default month।</td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td class="cname">is_active</td>
+        <td class="ctype">tinyint(1)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Plan চালু আছে কি না; default 1।</td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td class="cname">created_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">তৈরির সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> subscriptions.plan_id এই table-কে reference করে।</p>
+      <p><b>Delete behaviour:</b> RESTRICT — কোনো subscription থাকলে plan delete করা যায় না।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#BE123C;--s:#FFF1F3">
+    <header class="card-head">
+      <span class="card-idx">21</span>
+      <h3>subscriptions</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">10 columns</span>
+    </header>
+    <p class="purpose">User-এর active/historical subscription। Stripe Checkout সফল হলে webhook এই row তৈরি/update করে। এক user-এর একাধিক historical row থাকতে পারে; app logic একটিমাত্র active রাখে।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>user_id, plan_id</b></div>
+      <div><span>Unique key</span><b>—</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Subscription-এর ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">user_id</td>
+        <td class="ctype">varchar(36)</td>
+        <td class="ckey"><span class="badge b-fk">FK</span></td>
+        <td class="cdesc">কোন user-এর subscription — user.id।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">plan_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-fk">FK</span></td>
+        <td class="cdesc">কোন plan — subscription_plans.id।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">status</td>
+        <td class="ctype">enum</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">active / past_due / canceled / expired / incomplete; default active।</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="cname">stripe_subscription_id</td>
+        <td class="ctype">varchar(255)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Stripe-এর sub_... ID; index আছে।</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="cname">stripe_customer_id</td>
+        <td class="ctype">varchar(255)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Stripe-এর cus_... ID।</td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td class="cname">current_period_start</td>
+        <td class="ctype">datetime</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Billing period শুরুর সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">8</td>
+        <td class="cname">current_period_end</td>
+        <td class="ctype">datetime</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Billing period শেষের সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">9</td>
+        <td class="cname">created_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">তৈরির সময়।</td>
+      </tr>
+      <tr>
+        <td class="num">10</td>
+        <td class="cname">updated_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">শেষ update-এর সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> user_id → user.id; plan_id → subscription_plans.id</p>
+      <p><b>Delete behaviour:</b> User delete হলে CASCADE; plan delete করা যায় না যদি subscription থাকে (RESTRICT)।</p>
+    </div>
+  </article>
+  <article class="card" style="--c:#BE123C;--s:#FFF1F3">
+    <header class="card-head">
+      <span class="card-idx">22</span>
+      <h3>payments</h3>
+      <span class="tag">Application</span>
+      <span class="colcount">7 columns</span>
+    </header>
+    <p class="purpose">প্রতিটি payment/charge-এর record। stripe_ref UNIQUE — একই Stripe payment দুইবার insert হয় না।</p>
+
+    <div class="keys">
+      <div><span>Primary key</span><b>id</b></div>
+      <div><span>Foreign key</span><b>subscription_id</b></div>
+      <div><span>Unique key</span><b>stripe_ref</b></div>
+    </div>
+
+    <table class="cols">
+      <colgroup>
+        <col style="width:4.5%">
+        <col style="width:25%">
+        <col style="width:18%">
+        <col style="width:11%">
+        <col style="width:41.5%">
+      </colgroup>
+      <thead>
+        <tr><th>#</th><th>Column</th><th>Data type</th><th>Key</th><th>কী কাজ করে</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td class="num">1</td>
+        <td class="cname">id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-pk">PK</span></td>
+        <td class="cdesc">Payment record-এর ID।</td>
+      </tr>
+      <tr>
+        <td class="num">2</td>
+        <td class="cname">subscription_id</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-fk">FK</span></td>
+        <td class="cdesc">কোন subscription-এর payment — subscriptions.id।</td>
+      </tr>
+      <tr>
+        <td class="num">3</td>
+        <td class="cname">stripe_ref</td>
+        <td class="ctype">varchar(255)</td>
+        <td class="ckey"><span class="badge b-uk">UK</span></td>
+        <td class="cdesc">Stripe payment/intent reference; duplicate allowed নয়।</td>
+      </tr>
+      <tr>
+        <td class="num">4</td>
+        <td class="cname">amount_cents</td>
+        <td class="ctype">int unsigned</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Payment amount cents-এ; default 0।</td>
+      </tr>
+      <tr>
+        <td class="num">5</td>
+        <td class="cname">currency</td>
+        <td class="ctype">char(3)</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Currency; default USD।</td>
+      </tr>
+      <tr>
+        <td class="num">6</td>
+        <td class="cname">status</td>
+        <td class="ctype">enum</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">pending / paid / failed / refunded; default paid।</td>
+      </tr>
+      <tr>
+        <td class="num">7</td>
+        <td class="cname">created_at</td>
+        <td class="ctype">timestamp</td>
+        <td class="ckey"><span class="badge b-none">—</span></td>
+        <td class="cdesc">Payment-এর সময়।</td>
+      </tr></tbody>
+    </table>
+
+    <div class="refs">
+      <p><b>References:</b> subscription_id → subscriptions.id</p>
+      <p><b>Delete behaviour:</b> CASCADE — subscription delete হলে payment-ও মুছে যায়।</p>
+    </div>
+  </article>
+  </section>
+
+<section class="section" style="--c:#1C352B;--s:#F2F7F4">
+  <div class="section-head">
+    <span class="section-num">08</span>
+    <div>
+      <h2>Relationships — সব সংযোগ</h2>
+      <p>23টি foreign-key relationship এবং তাদের cardinality।</p>
+    </div>
+    <div class="section-chips"><span>23 FK links</span></div>
+  </div>
+
+  <table class="rel">
+    <colgroup>
+      <col style="width:4%"><col style="width:27%"><col style="width:19%"><col style="width:11%"><col style="width:39%">
+    </colgroup>
+    <thead><tr><th>#</th><th>From → To</th><th>FK column</th><th>Type</th><th>কী বোঝায়</th></tr></thead>
+    <tbody>
+      
+        <tr>
+          <td class="num">1</td>
+          <td class="mono">user → session</td>
+          <td class="mono">userId</td>
+          <td class="many">1:N</td>
+          <td>একজন user-এর একাধিক login session থাকতে পারে।</td>
+        </tr>
+        <tr>
+          <td class="num">2</td>
+          <td class="mono">user → account</td>
+          <td class="mono">userId</td>
+          <td class="many">1:N</td>
+          <td>একজন user-এর এক বা একাধিক credential/provider account।</td>
+        </tr>
+        <tr>
+          <td class="num">3</td>
+          <td class="mono">user → job_seekers</td>
+          <td class="mono">user_id</td>
+          <td class="one">1:1</td>
+          <td>Seeker role-এর user-এর ঠিক একটি profile।</td>
+        </tr>
+        <tr>
+          <td class="num">4</td>
+          <td class="mono">user → recruiters</td>
+          <td class="mono">user_id</td>
+          <td class="one">1:1</td>
+          <td>Recruiter role-এর user-এর ঠিক একটি profile।</td>
+        </tr>
+        <tr>
+          <td class="num">5</td>
+          <td class="mono">user → notifications</td>
+          <td class="mono">user_id</td>
+          <td class="many">1:N</td>
+          <td>একজন user অনেক notification পায়।</td>
+        </tr>
+        <tr>
+          <td class="num">6</td>
+          <td class="mono">user → admin_logs</td>
+          <td class="mono">admin_id</td>
+          <td class="many">1:N</td>
+          <td>একজন admin অনেক action log তৈরি করে।</td>
+        </tr>
+        <tr>
+          <td class="num">7</td>
+          <td class="mono">user → subscriptions</td>
+          <td class="mono">user_id</td>
+          <td class="many">1:N</td>
+          <td>Historical subscription একাধিক; active থাকে একটিই (app logic)।</td>
+        </tr>
+        <tr>
+          <td class="num">8</td>
+          <td class="mono">job_seekers → educations</td>
+          <td class="mono">seeker_id</td>
+          <td class="many">1:N</td>
+          <td>এক seeker-এর একাধিক education।</td>
+        </tr>
+        <tr>
+          <td class="num">9</td>
+          <td class="mono">job_seekers → experiences</td>
+          <td class="mono">seeker_id</td>
+          <td class="many">1:N</td>
+          <td>এক seeker-এর একাধিক experience।</td>
+        </tr>
+        <tr>
+          <td class="num">10</td>
+          <td class="mono">job_seekers → seeker_skills</td>
+          <td class="mono">seeker_id</td>
+          <td class="many">1:N</td>
+          <td>M:N bridge-এর seeker পাশ।</td>
+        </tr>
+        <tr>
+          <td class="num">11</td>
+          <td class="mono">skills → seeker_skills</td>
+          <td class="mono">skill_id</td>
+          <td class="many">1:N</td>
+          <td>M:N bridge-এর skill পাশ।</td>
+        </tr>
+        <tr>
+          <td class="num">12</td>
+          <td class="mono">recruiters → companies</td>
+          <td class="mono">recruiter_id</td>
+          <td class="one">1:1</td>
+          <td>এক recruiter-এর ঠিক একটি company।</td>
+        </tr>
+        <tr>
+          <td class="num">13</td>
+          <td class="mono">companies → jobs</td>
+          <td class="mono">company_id</td>
+          <td class="many">1:N</td>
+          <td>এক company-তে অনেক job।</td>
+        </tr>
+        <tr>
+          <td class="num">14</td>
+          <td class="mono">job_categories → jobs</td>
+          <td class="mono">category_id</td>
+          <td class="many">1:N</td>
+          <td>এক category-তে অনেক job (delete RESTRICT)।</td>
+        </tr>
+        <tr>
+          <td class="num">15</td>
+          <td class="mono">jobs → job_skills</td>
+          <td class="mono">job_id</td>
+          <td class="many">1:N</td>
+          <td>M:N bridge-এর job পাশ।</td>
+        </tr>
+        <tr>
+          <td class="num">16</td>
+          <td class="mono">skills → job_skills</td>
+          <td class="mono">skill_id</td>
+          <td class="many">1:N</td>
+          <td>M:N bridge-এর skill পাশ।</td>
+        </tr>
+        <tr>
+          <td class="num">17</td>
+          <td class="mono">job_seekers → saved_jobs</td>
+          <td class="mono">seeker_id</td>
+          <td class="many">1:N</td>
+          <td>এক seeker অনেক job save করে।</td>
+        </tr>
+        <tr>
+          <td class="num">18</td>
+          <td class="mono">jobs → saved_jobs</td>
+          <td class="mono">job_id</td>
+          <td class="many">1:N</td>
+          <td>এক job অনেক seeker save করে (M:N)।</td>
+        </tr>
+        <tr>
+          <td class="num">19</td>
+          <td class="mono">job_seekers → applications</td>
+          <td class="mono">seeker_id</td>
+          <td class="many">1:N</td>
+          <td>এক seeker অনেক job-এ apply করে।</td>
+        </tr>
+        <tr>
+          <td class="num">20</td>
+          <td class="mono">jobs → applications</td>
+          <td class="mono">job_id</td>
+          <td class="many">1:N</td>
+          <td>এক job-এ অনেক seeker apply করে (M:N)।</td>
+        </tr>
+        <tr>
+          <td class="num">21</td>
+          <td class="mono">applications → application_status_history</td>
+          <td class="mono">application_id</td>
+          <td class="many">1:N</td>
+          <td>এক application-এর অনেক status change।</td>
+        </tr>
+        <tr>
+          <td class="num">22</td>
+          <td class="mono">subscription_plans → subscriptions</td>
+          <td class="mono">plan_id</td>
+          <td class="many">1:N</td>
+          <td>এক plan-এ অনেক subscription (delete RESTRICT)।</td>
+        </tr>
+        <tr>
+          <td class="num">23</td>
+          <td class="mono">subscriptions → payments</td>
+          <td class="mono">subscription_id</td>
+          <td class="many">1:N</td>
+          <td>এক subscription-এর অনেক payment/charge।</td>
+        </tr>
+    </tbody>
+  </table>
+
+  <h3 class="subhead"><span>08.1</span>Many-to-Many (M:N) সম্পর্ক</h3>
+  <div class="mn-grid">
+    
+      <div class="mn-card">
+        <div class="pair">job_seekers <i>↔</i> skills</div>
+        <span class="bridge">via seeker_skills</span>
+        <p>Seeker-এর skill list — কোন seeker-এর কোন skill আছে।</p>
+      </div>
+      <div class="mn-card">
+        <div class="pair">jobs <i>↔</i> skills</div>
+        <span class="bridge">via job_skills</span>
+        <p>Job-এর required skill — কোন job-এ কোন skill দরকার।</p>
+      </div>
+      <div class="mn-card">
+        <div class="pair">job_seekers <i>↔</i> jobs</div>
+        <span class="bridge">via saved_jobs</span>
+        <p>Bookmark — seeker কোন job save করেছে।</p>
+      </div>
+      <div class="mn-card">
+        <div class="pair">job_seekers <i>↔</i> jobs</div>
+        <span class="bridge">via applications</span>
+        <p>Apply — seeker কোন job-এ apply করেছে এবং তার status।</p>
+      </div>
+  </div>
+
+  <div class="note">
+    <b>কেন bridge table?</b> Relational database-এ এক row-তে একাধিক value রাখা যায় না।
+    তাই many-to-many সম্পর্ক ভাঙা হয় দুটি 1:N-এ — মাঝখানে composite primary key সহ একটি
+    bridge table রেখে। যেমন <b>seeker_skills</b>-এর PK = (seeker_id, skill_id); এই PK একই
+    জোড়া দুইবার insert হতে দেয় না।
+  </div>
+</section>
+
+<section class="section" style="--c:#0F172A;--s:#F1F5F9">
+  <div class="section-head">
+    <span class="section-num">09</span>
+    <div>
+      <h2>Delete Rules, Business Rules & Data Flow</h2>
+      <p>Data integrity কীভাবে রক্ষা হয় এবং পুরো system একসাথে কীভাবে চলে।</p>
+    </div>
+    <div class="section-chips"><span>Integrity</span><span>Flows</span></div>
+  </div>
+
+  <h3 class="subhead"><span>09.1</span>Delete / Cascade rules</h3>
+  <table class="rel">
+    <colgroup><col style="width:24%"><col style="width:42%"><col style="width:34%"></colgroup>
+    <thead><tr><th>Delete করা row</th><th>যা যা প্রভাবিত হয়</th><th>ব্যাখ্যা</th></tr></thead>
+    <tbody>
+      
+        <tr><td class="mono">user</td><td class="mono">session, account, job_seekers, recruiters, notifications, admin_logs, subscriptions</td><td>এর নিচের সব dependent row-ও cascade-এ মুছে যায়।</td></tr>
+        <tr><td class="mono">job_seekers</td><td class="mono">educations, experiences, seeker_skills, saved_jobs, applications (→ history)</td><td>Seeker profile মুছলে তার সব activity-ও যায়।</td></tr>
+        <tr><td class="mono">recruiters</td><td class="mono">companies → jobs → job_skills, saved_jobs, applications (→ history)</td><td>এক recruiter মুছলে তার company ও job-ও যায়।</td></tr>
+        <tr><td class="mono">jobs</td><td class="mono">job_skills, saved_jobs, applications (→ history)</td><td>Job মুছলে তার skill mapping ও সব application যায়।</td></tr>
+        <tr><td class="mono">applications</td><td class="mono">application_status_history</td><td>Application মুছলে status history-ও যায়।</td></tr>
+        <tr><td class="mono">subscriptions</td><td class="mono">payments</td><td>Subscription মুছলে payment record-ও যায়।</td></tr>
+        <tr><td class="mono">job_categories</td><td class="mono">RESTRICT</td><td>Job থাকলে category delete করা যায় না।</td></tr>
+        <tr><td class="mono">subscription_plans</td><td class="mono">RESTRICT</td><td>Subscription থাকলে plan delete করা যায় না।</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subhead"><span>09.2</span>Business rules</h3>
+  <ul class="rules">
+    <li>এক user-এর একটিমাত্র seeker profile অথবা একটিমাত্র recruiter profile (role অনুযায়ী) — DB UNIQUE।</li><li>এক recruiter-এর একটিমাত্র company — DB UNIQUE।</li><li>এক seeker একই job-এ একবারই apply করতে পারে — UNIQUE (seeker_id, job_id)।</li><li>একই job একবারই save করা যায় — composite PK (seeker_id, job_id)।</li><li>Skill ও category-র নাম duplicate হতে পারে না — DB UNIQUE।</li><li>একই Stripe payment দুইবার record হয় না — payments.stripe_ref UNIQUE।</li><li>Company approved না হলে এবং job published না হলে job public list-এ আসে না (service logic)।</li><li>Admin account public signup দিয়ে তৈরি হয় না — শুধু server-side।</li><li>Password কখনো plain text-এ রাখা হয় না — account.password-এ hash থাকে।</li><li>Subscription-এ user_id-র UNIQUE constraint নেই; app logic একটিমাত্র active রাখে এবং পুরোনোটি cancel করে।</li>
+  </ul>
+
+  <h3 class="subhead"><span>09.3</span>Data flow — table-গুলো একসাথে কীভাবে কাজ করে</h3>
+  <div class="flow-grid">
+    
+      <div class="flow">
+        <h5>Signup / Login</h5>
+        <ol><li>user (নতুন account)</li><li>account (hashed password)</li><li>session (login token)</li><li>role = seeker → job_seekers</li><li>role = recruiter → recruiters → companies</li></ol>
+      </div>
+      <div class="flow">
+        <h5>Job post</h5>
+        <ol><li>recruiter → recruiters</li><li>companies (admin approve)</li><li>jobs (published)</li><li>job_skills (required skills)</li></ol>
+      </div>
+      <div class="flow">
+        <h5>Apply</h5>
+        <ol><li>seeker → applications</li><li>application_status_history</li><li>notifications (seeker / recruiter)</li></ol>
+      </div>
+      <div class="flow">
+        <h5>Save job</h5>
+        <ol><li>seeker → saved_jobs</li><li>jobs</li></ol>
+      </div>
+      <div class="flow">
+        <h5>Payment</h5>
+        <ol><li>subscription_plans</li><li>subscriptions (Stripe webhook)</li><li>payments (charge record)</li></ol>
+      </div>
+      <div class="flow">
+        <h5>Admin</h5>
+        <ol><li>admin → companies approve/reject</li><li>admin → user delete</li><li>admin_logs (audit)</li></ol>
+      </div>
+  </div>
+
+  <div class="closing">
+    <b>Verification note:</b> এই ডকুমেন্টের সব table, column, data type, PK/FK/UK এবং
+    relationship live <b>hireloop</b> database থেকে read-only ভাবে পড়া হয়েছে এবং
+    <b>server/db/schema.sql</b> ও <b>server/db/migrations/001–011</b>-এর সাথে মিলিয়ে দেখা হয়েছে।
+    Documentation তৈরির সময় কোনো schema বা data পরিবর্তন করা হয়নি।<br><br>
+    Companion diagram: <b>docs/ER-Diagram.png</b> / <b>docs/ER-Diagram.pdf</b> — একই schema-র
+    Crow's Foot ER diagram।
+  </div>
+</section>
+
+</body>
+</html>
