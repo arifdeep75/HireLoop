@@ -1,0 +1,284 @@
+digraph HireLoopER {
+  graph [
+    rankdir="LR",
+    bgcolor="#FFFFFF",
+    fontname="Helvetica",
+    pad="0.45",
+    nodesep="0.42",
+    ranksep="0.95",
+    splines="spline",
+    overlap="false",
+    compound="true",
+    label=<<FONT FACE="Helvetica-Bold" POINT-SIZE="24" COLOR="#1C352B">HireLoop — Entity Relationship Diagram</FONT><BR/><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#475569">MariaDB 10.11 · InnoDB · utf8mb4 · 22 tables · 145 columns · Crow's Foot notation</FONT><BR/><FONT FACE="Helvetica" POINT-SIZE="8.5" COLOR="#64748B">Generated from the live database schema (read-only) — every table, column, PK, FK and relationship is shown.</FONT>>,
+    labelloc="t",
+    labeljust="c",
+    fontsize="10"
+  ];
+
+  node [
+    shape="plain",
+    fontname="Helvetica",
+    margin="0"
+  ];
+
+  edge [
+    color="#64748B",
+    penwidth="1.05",
+    fontname="Helvetica",
+    fontcolor="#334155",
+    fontsize="7.5",
+    arrowsize="0.85",
+    dir="both",
+    arrowtail="tee",
+    arrowhead="crow",
+    labelfontname="Helvetica",
+    labelfontsize="7.5"
+  ];
+
+  subgraph cluster_auth {
+    label=<<FONT FACE="Helvetica-Bold" POINT-SIZE="12" COLOR="#0F172A">1 · AUTHENTICATION  (Better Auth)</FONT>>;
+    labeljust="l";
+    style="rounded,filled";
+    fillcolor="#F2F7F4";
+    color="#86A99A";
+    penwidth="1.4";
+    margin="16";
+    "user" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#1C352B" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>user</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(36)</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">name</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(255)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">email</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(255)</FONT><FONT COLOR="#6D28D9" POINT-SIZE="6.5"><B>  UK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">emailVerified</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : tinyint(1)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">image</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">createdAt</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp(3)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">updatedAt</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp(3)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">role</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>central account row · all roles</I></FONT></TD></TR>
+  </TABLE>>];
+    "session" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#1C352B" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>session</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(36)</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">expiresAt</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp(3)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">token</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(255)</FONT><FONT COLOR="#6D28D9" POINT-SIZE="6.5"><B>  UK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">createdAt</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp(3)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">updatedAt</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp(3)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">ipAddress</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">userAgent</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">userId</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(36)</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>one row per login session</I></FONT></TD></TR>
+  </TABLE>>];
+    "account" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#1C352B" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>account</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(36)</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">accountId</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">providerId</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">userId</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(36)</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">accessToken</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">refreshToken</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">idToken</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">accessTokenExpiresAt</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp(3)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">refreshTokenExpiresAt</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp(3)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">scope</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">password</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">createdAt</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp(3)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">updatedAt</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp(3)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>hashed password / provider account</I></FONT></TD></TR>
+  </TABLE>>];
+    "verification" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#1C352B" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>verification</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(36)</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">identifier</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(255)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">value</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">expiresAt</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp(3)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">createdAt</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp(3)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">updatedAt</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp(3)</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>email OTP / reset token · no FK</I></FONT></TD></TR>
+  </TABLE>>];
+  }
+
+  subgraph cluster_seeker {
+    label=<<FONT FACE="Helvetica-Bold" POINT-SIZE="12" COLOR="#0F172A">2 · SEEKER PROFILE</FONT>>;
+    labeljust="l";
+    style="rounded,filled";
+    fillcolor="#F3F7FF";
+    color="#93B4F5";
+    penwidth="1.4";
+    margin="16";
+    "job_seekers" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#1D4ED8" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>job_seekers</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">user_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(36)</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT><FONT COLOR="#6D28D9" POINT-SIZE="6.5"><B>  UK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">cv_url</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(512)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">headline</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(160)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">bio</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">phone</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(32)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">location</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(160)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">created_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">updated_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>one seeker profile per user</I></FONT></TD></TR>
+  </TABLE>>];
+    "educations" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#1D4ED8" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>educations</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">seeker_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">degree</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(160)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">institution</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(200)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">field_of_study</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(160)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">start_year</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : smallint unsigned</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">end_year</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : smallint unsigned</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">created_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">updated_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>many education rows per seeker</I></FONT></TD></TR>
+  </TABLE>>];
+    "experiences" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#1D4ED8" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>experiences</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">seeker_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">job_title</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(160)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">company_name</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(200)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">location</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(160)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">start_date</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : date</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">end_date</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : date</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">is_current</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : tinyint(1)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">description</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">created_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">updated_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>many work-experience rows per seeker</I></FONT></TD></TR>
+  </TABLE>>];
+  }
+
+  subgraph cluster_skills {
+    label=<<FONT FACE="Helvetica-Bold" POINT-SIZE="12" COLOR="#0F172A">3 · SKILLS  (shared master + M:N bridges)</FONT>>;
+    labeljust="l";
+    style="rounded,filled";
+    fillcolor="#F8F5FF";
+    color="#C4B5FD";
+    penwidth="1.4";
+    margin="16";
+    "skills" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#6D28D9" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>skills</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">name</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(100)</FONT><FONT COLOR="#6D28D9" POINT-SIZE="6.5"><B>  UK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">created_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>global skill dictionary</I></FONT></TD></TR>
+  </TABLE>>];
+    "seeker_skills" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#6D28D9" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>seeker_skills</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">seeker_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">skill_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>M:N bridge: seekers ↔ skills</I></FONT></TD></TR>
+  </TABLE>>];
+    "job_skills" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#6D28D9" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>job_skills</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">job_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">skill_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>M:N bridge: jobs ↔ skills</I></FONT></TD></TR>
+  </TABLE>>];
+  }
+
+  subgraph cluster_company {
+    label=<<FONT FACE="Helvetica-Bold" POINT-SIZE="12" COLOR="#0F172A">4 · RECRUITER, COMPANY &amp; JOBS</FONT>>;
+    labeljust="l";
+    style="rounded,filled";
+    fillcolor="#FFFAEB";
+    color="#FCD34D";
+    penwidth="1.4";
+    margin="16";
+    "recruiters" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#B45309" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>recruiters</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">user_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(36)</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT><FONT COLOR="#6D28D9" POINT-SIZE="6.5"><B>  UK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">created_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">updated_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>one recruiter profile per user</I></FONT></TD></TR>
+  </TABLE>>];
+    "companies" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#B45309" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>companies</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">recruiter_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT><FONT COLOR="#6D28D9" POINT-SIZE="6.5"><B>  UK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">name</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(200)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">approval_status</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : enum</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">created_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">updated_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>one company per recruiter · admin approval</I></FONT></TD></TR>
+  </TABLE>>];
+    "job_categories" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#B45309" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>job_categories</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">name</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(100)</FONT><FONT COLOR="#6D28D9" POINT-SIZE="6.5"><B>  UK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">created_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>global category dictionary</I></FONT></TD></TR>
+  </TABLE>>];
+    "jobs" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#B45309" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>jobs</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">company_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">category_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">title</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(200)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">description</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : text</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">location</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(160)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">job_type</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : enum</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">experience_level</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : enum</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">salary_min</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">salary_max</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">deadline</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : date</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">status</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : enum</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">created_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">updated_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>published / closed job posts</I></FONT></TD></TR>
+  </TABLE>>];
+  }
+
+  subgraph cluster_activity {
+    label=<<FONT FACE="Helvetica-Bold" POINT-SIZE="12" COLOR="#0F172A">5 · SEEKER ACTIVITY</FONT>>;
+    labeljust="l";
+    style="rounded,filled";
+    fillcolor="#F0FDF9";
+    color="#6EE7B7";
+    penwidth="1.4";
+    margin="16";
+    "saved_jobs" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#047857" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>saved_jobs</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">seeker_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">job_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">saved_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>M:N bridge: seekers ↔ jobs (bookmarks)</I></FONT></TD></TR>
+  </TABLE>>];
+    "applications" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#047857" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>applications</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">seeker_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT><FONT COLOR="#6D28D9" POINT-SIZE="6.5"><B>  UK*</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">job_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT><FONT COLOR="#6D28D9" POINT-SIZE="6.5"><B>  UK*</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">status</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : enum</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">created_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">updated_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>M:N associative entity + status</I></FONT></TD></TR>
+  </TABLE>>];
+    "application_status_history" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#047857" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>application_status_history</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">application_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">status</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : enum</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">changed_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>audit trail of every status change</I></FONT></TD></TR>
+  </TABLE>>];
+  }
+
+  subgraph cluster_admin {
+    label=<<FONT FACE="Helvetica-Bold" POINT-SIZE="12" COLOR="#0F172A">6 · NOTIFICATIONS &amp; ADMIN AUDIT</FONT>>;
+    labeljust="l";
+    style="rounded,filled";
+    fillcolor="#F8FAFC";
+    color="#CBD5E1";
+    penwidth="1.4";
+    margin="16";
+    "notifications" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#475569" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>notifications</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">user_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(36)</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">message</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(500)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">is_read</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : tinyint(1)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">created_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>in-app alerts for any user</I></FONT></TD></TR>
+  </TABLE>>];
+    "admin_logs" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#475569" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>admin_logs</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">admin_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(36)</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">action</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(500)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">created_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>admin action audit log</I></FONT></TD></TR>
+  </TABLE>>];
+  }
+
+  subgraph cluster_billing {
+    label=<<FONT FACE="Helvetica-Bold" POINT-SIZE="12" COLOR="#0F172A">7 · SUBSCRIPTIONS &amp; PAYMENTS</FONT>>;
+    labeljust="l";
+    style="rounded,filled";
+    fillcolor="#FFF1F3";
+    color="#FDA4AF";
+    penwidth="1.4";
+    margin="16";
+    "subscription_plans" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#BE123C" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>subscription_plans</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">name</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(100)</FONT><FONT COLOR="#6D28D9" POINT-SIZE="6.5"><B>  UK*</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">target_role</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : enum</FONT><FONT COLOR="#6D28D9" POINT-SIZE="6.5"><B>  UK*</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">price_cents</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">currency</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : char(3)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">billing_interval</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : enum</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">is_active</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : tinyint(1)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">created_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>4 seeded plans (Free / Plus / Pro)</I></FONT></TD></TR>
+  </TABLE>>];
+    "subscriptions" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#BE123C" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>subscriptions</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">user_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(36)</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">plan_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">status</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : enum</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">stripe_subscription_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(255)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">stripe_customer_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(255)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">current_period_start</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : datetime</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">current_period_end</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : datetime</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">created_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">updated_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>active / historical user subscription</I></FONT></TD></TR>
+  </TABLE>>];
+    "payments" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.2">
+    <TR><TD BGCOLOR="#BE123C" ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="4"><FONT FACE="Helvetica" POINT-SIZE="10.5" COLOR="#FFFFFF"><B>payments</B></FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#B45309" POINT-SIZE="6.5"><B>  PK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">subscription_id</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT><FONT COLOR="#1D4ED8" POINT-SIZE="6.5"><B>  FK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">stripe_ref</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : varchar(255)</FONT><FONT COLOR="#6D28D9" POINT-SIZE="6.5"><B>  UK</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">amount_cents</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : int unsigned</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">currency</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : char(3)</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">status</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : enum</FONT></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="8">created_at</FONT><FONT FACE="Helvetica" POINT-SIZE="7.6" COLOR="#475569"> : timestamp</FONT></TD></TR>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT" BGCOLOR="#FFFFFF"><FONT FACE="Helvetica" POINT-SIZE="6.6" COLOR="#64748B"><I>one row per Stripe charge</I></FONT></TD></TR>
+  </TABLE>>];
+  }
+
+  "user" -> "session" [label=<<FONT POINT-SIZE="7.5">userId · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "user" -> "account" [label=<<FONT POINT-SIZE="7.5">userId · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "user" -> "job_seekers" [label=<<FONT POINT-SIZE="7.5">user_id · 1:1</FONT>>, arrowhead=tee, arrowtail=tee];
+  "user" -> "recruiters" [label=<<FONT POINT-SIZE="7.5">user_id · 1:1</FONT>>, arrowhead=tee, arrowtail=tee];
+  "user" -> "notifications" [label=<<FONT POINT-SIZE="7.5">user_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "user" -> "admin_logs" [label=<<FONT POINT-SIZE="7.5">admin_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "user" -> "subscriptions" [label=<<FONT POINT-SIZE="7.5">user_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "job_seekers" -> "educations" [label=<<FONT POINT-SIZE="7.5">seeker_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "job_seekers" -> "experiences" [label=<<FONT POINT-SIZE="7.5">seeker_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "job_seekers" -> "seeker_skills" [label=<<FONT POINT-SIZE="7.5">seeker_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "skills" -> "seeker_skills" [label=<<FONT POINT-SIZE="7.5">skill_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "recruiters" -> "companies" [label=<<FONT POINT-SIZE="7.5">recruiter_id · 1:1</FONT>>, arrowhead=tee, arrowtail=tee];
+  "companies" -> "jobs" [label=<<FONT POINT-SIZE="7.5">company_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "job_categories" -> "jobs" [label=<<FONT POINT-SIZE="7.5">category_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "jobs" -> "job_skills" [label=<<FONT POINT-SIZE="7.5">job_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "skills" -> "job_skills" [label=<<FONT POINT-SIZE="7.5">skill_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "job_seekers" -> "saved_jobs" [label=<<FONT POINT-SIZE="7.5">seeker_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "jobs" -> "saved_jobs" [label=<<FONT POINT-SIZE="7.5">job_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "job_seekers" -> "applications" [label=<<FONT POINT-SIZE="7.5">seeker_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "jobs" -> "applications" [label=<<FONT POINT-SIZE="7.5">job_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "applications" -> "application_status_history" [label=<<FONT POINT-SIZE="7.5">application_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "subscription_plans" -> "subscriptions" [label=<<FONT POINT-SIZE="7.5">plan_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+  "subscriptions" -> "payments" [label=<<FONT POINT-SIZE="7.5">subscription_id · 1:N</FONT>>, arrowhead=crow, arrowtail=tee];
+
+  subgraph cluster_legend {
+    label=<<FONT FACE="Helvetica-Bold" POINT-SIZE="11" COLOR="#0F172A">LEGEND &amp; DOMAIN VALUES</FONT>>;
+    labeljust="l";
+    style="rounded,filled";
+    fillcolor="#FFFFFF";
+    color="#CBD5E1";
+    penwidth="1.4";
+    margin="14";
+    "legend_notation" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+  <TR><TD BGCOLOR="#0F172A" ALIGN="LEFT"><FONT FACE="Helvetica-Bold" POINT-SIZE="10" COLOR="#FFFFFF"><B>NOTATION</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.6"><B>PK</B> Primary Key &nbsp;&nbsp; <B>FK</B> Foreign Key &nbsp;&nbsp; <B>UK</B> Unique Key</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.6"><B>UK*</B> part of a composite unique key</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.6">Tee (|) = one &nbsp;&nbsp; Crow's foot = many</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.6">Solid line = FK → PK relationship</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.6"><B>M:N</B> is implemented by a junction table</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.6">with two 1:N foreign keys (see bridges).</FONT></TD></TR>
+</TABLE>>];
+    "legend_mn" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3">
+  <TR><TD BGCOLOR="#0F172A" ALIGN="LEFT"><FONT FACE="Helvetica-Bold" POINT-SIZE="10" COLOR="#FFFFFF"><B>MANY-TO-MANY RELATIONSHIPS</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.6">job_seekers &lt;-&gt; skills &nbsp; via <B>seeker_skills</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.6">jobs &lt;-&gt; skills &nbsp; via <B>job_skills</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.6">job_seekers &lt;-&gt; jobs &nbsp; via <B>saved_jobs</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.6">job_seekers &lt;-&gt; jobs &nbsp; via <B>applications</B></FONT></TD></TR>
+</TABLE>>];
+    "legend_enum" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="2.5">
+  <TR><TD BGCOLOR="#0F172A" ALIGN="LEFT" COLSPAN="2"><FONT FACE="Helvetica-Bold" POINT-SIZE="10" COLOR="#FFFFFF"><B>ENUM / DOMAIN VALUES</B></FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="7.2">companies.approval_status</FONT></TD><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.2">pending · approved · rejected</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="7.2">jobs.job_type</FONT></TD><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.2">full_time · part_time · contract · internship · freelance</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="7.2">jobs.experience_level</FONT></TD><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.2">entry · mid · senior · lead</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="7.2">jobs.status</FONT></TD><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.2">published · closed</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="7.2">applications.status</FONT></TD><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.2">pending · reviewed · shortlisted · interview</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="7.2">application_status_history.status</FONT></TD><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.2">offered · hired · rejected · withdrawn (+ above)</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="7.2">subscriptions.status</FONT></TD><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.2">active · past_due · canceled · expired · incomplete</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="7.2">payments.status</FONT></TD><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.2">pending · paid · failed · refunded</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="7.2">subscription_plans.target_role</FONT></TD><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.2">seeker · recruiter</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="7.2">subscription_plans.billing_interval</FONT></TD><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.2">month · year</FONT></TD></TR>
+  <TR><TD ALIGN="LEFT"><FONT FACE="Consolas" POINT-SIZE="7.2">user.role</FONT></TD><TD ALIGN="LEFT"><FONT FACE="Helvetica" POINT-SIZE="7.2">seeker · recruiter · admin</FONT></TD></TR>
+</TABLE>>];
+  }
+
+  "legend_notation" -> "legend_mn" [style="invis"];
+  "legend_mn" -> "legend_enum" [style="invis"];
+}
