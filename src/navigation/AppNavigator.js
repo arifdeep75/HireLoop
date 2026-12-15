@@ -11,6 +11,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import colors from '../constants/colors';
 import { useAuth } from '../context/AuthContext';
+import HomeScreen from '../screens/HomeScreen';
 import LoginScreen from '../screens/LoginScreen';
 import SignupScreen from '../screens/SignupScreen';
 import VerifyEmailScreen from '../screens/VerifyEmailScreen';
@@ -140,6 +141,9 @@ export default function AppNavigator() {
           )
         ) : (
           <>
+            <Stack.Screen name="Home" component={HomeScreen} />
+            <Stack.Screen name="Jobs" component={JobsScreen} />
+            <Stack.Screen name="JobDetail" component={JobDetailScreen} />
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Signup" component={SignupScreen} />
             <Stack.Screen

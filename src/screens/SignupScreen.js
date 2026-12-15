@@ -21,13 +21,15 @@ import {
   normalizePersonName,
 } from '../utils/personName';
 
-export default function SignupScreen({ navigation }) {
+export default function SignupScreen({ navigation, route }) {
   const { signUp, refetch } = useAuth();
+  const initialRole =
+    route?.params?.role === 'recruiter' ? 'recruiter' : 'seeker';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [accountType, setAccountType] = useState('seeker');
+  const [accountType, setAccountType] = useState(initialRole);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSignup = async () => {

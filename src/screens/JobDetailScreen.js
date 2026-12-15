@@ -18,6 +18,7 @@ import {
   formatSalaryRange,
   jobTypeLabel,
 } from '../constants/jobs';
+import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
 
 function InfoRow({ label, value }) {
@@ -31,6 +32,8 @@ function InfoRow({ label, value }) {
 
 export default function JobDetailScreen({ navigation, route }) {
   const jobId = route?.params?.jobId;
+  const { user } = useAuth();
+  const signedIn = Boolean(user);
   const [job, setJob] = useState(null);
   const [saved, setSaved] = useState(false);
   const [applied, setApplied] = useState(false);
@@ -44,8 +47,12 @@ export default function JobDetailScreen({ navigation, route }) {
       const [jobResult, savedResult, applicationResult] =
         await Promise.allSettled([
           apiFetch(`/api/jobs/${jobId}`),
-          apiFetch(`/api/saved-jobs/${jobId}/status`),
-          apiFetch(`/api/applications/job/${jobId}`),
+          signedIn
+            ? apiFetch(`/api/saved-jobs/${jobId}/status`)
+            : Promise.resolve(null),
+          signedIn
+            ? apiFetch(`/api/applications/job/${jobId}`)
+            : Promise.resolve(null),
         ]);
 
       if (jobResult.status === 'rejected') {
@@ -54,11 +61,11 @@ export default function JobDetailScreen({ navigation, route }) {
 
       setJob(jobResult.value.job);
 
-      if (savedResult.status === 'fulfilled') {
+      if (savedResult.status === 'fulfilled' && savedResult.value) {
         setSaved(Boolean(savedResult.value.saved));
       }
 
-      if (applicationResult.status === 'fulfilled') {
+      if (applicationResult.status === 'fulfilled' && applicationResult.value) {
         setApplied(Boolean(applicationResult.value.applied));
       }
 
@@ -68,7 +75,7 @@ export default function JobDetailScreen({ navigation, route }) {
     } finally {
       setLoading(false);
     }
-  }, [jobId]);
+  }, [jobId, signedIn]);
 
   useEffect(() => {
     // Initial fetch on mount. State updates happen after the await inside load().
@@ -233,27 +240,52 @@ export default function JobDetailScreen({ navigation, route }) {
             <Text style={styles.description}>No specific skills listed.</Text>
           )}
 
-          <PrimaryButton
-            label={saved ? '❤️ Saved' : '♡ Save Job'}
-            variant="outline"
-            onPress={toggleSaved}
-            loading={savingSaved}
-            style={styles.saveButton}
-          />
+          {signedIn ? (
+            <>
+              <PrimaryButton
+                label={saved ? '❤️ Saved' : '♡ Save Job'}
+                variant="outline"
+                onPress={toggleSaved}
+                loading={savingSaved}
+                style={styles.saveButton}
+              />
 
-          <PrimaryButton
-            label={applied ? '✓ Applied' : 'Apply for this Job'}
-            onPress={confirmApply}
-            loading={applying}
-            disabled={applied}
-            style={styles.applyButton}
-          />
+              <PrimaryButton
+                label={applied ? '✓ Applied' : 'Apply for this Job'}
+                onPress={confirmApply}
+                loading={applying}
+                disabled={applied}
+                style={styles.applyButton}
+              />
 
-          <Text style={styles.applyNote}>
-            {applied
-              ? 'Track your application status from the Applications tab.'
-              : 'You can apply with your HireLoop profile.'}
-          </Text>
+              <Text style={styles.applyNote}>
+                {applied
+                  ? 'Track your application status from the Applications tab.'
+                  : 'You can apply with your HireLoop profile.'}
+              </Text>
+            </>
+          ) : (
+            <>
+              <PrimaryButton
+                label="Log In to Apply"
+                onPress={() => navigation.navigate('Login')}
+                style={styles.saveButton}
+              />
+
+              <TouchableOpacity
+                style={styles.signupLink}
+                onPress={() => navigation.navigate('Signup')}
+              >
+                <Text style={styles.signupLinkText}>
+                  New here? Create a free account
+                </Text>
+              </TouchableOpacity>
+
+              <Text style={styles.applyNote}>
+                Log in to save this job and apply with your HireLoop profile.
+              </Text>
+            </>
+          )}
 
           <View style={styles.bottomSpace} />
         </ScrollView>
@@ -449,6 +481,16 @@ const styles = StyleSheet.create({
     fontSize: 10,
     textAlign: 'center',
     marginTop: 10,
+  },
+  signupLink: {
+    alignItems: 'center',
+    paddingVertical: 12,
+  },
+  signupLinkText: {
+    color: colors.primary,
+    fontSize: 11,
+    fontWeight: '800',
+    textDecorationLine: 'underline',
   },
   bottomSpace: {
     height: 24,

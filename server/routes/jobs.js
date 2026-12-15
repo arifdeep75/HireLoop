@@ -1,7 +1,6 @@
 
 import { Router } from 'express';
 
-import { requireAuth } from '../middleware/auth.js';
 import { getPublicJobById, searchJobs } from '../services/jobs.js';
 import { HttpError } from '../utils/http-error.js';
 import {
@@ -16,7 +15,8 @@ const router = Router();
 const JOB_TYPES = ['full_time', 'part_time', 'contract', 'internship', 'freelance'];
 const EXPERIENCE_LEVELS = ['entry', 'mid', 'senior', 'lead'];
 
-router.use(requireAuth);
+// Job browsing is public (read-only). Only published jobs from approved
+// companies are returned by the service layer.
 
 function readFilters(query) {
   const search = stringField(query.search, 'Search', { max: 100 });

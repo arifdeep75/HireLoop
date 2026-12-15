@@ -56,9 +56,10 @@ function FilterChips({ options, value, onChange }) {
 
 export default function JobsScreen({ navigation, route }) {
   const initialSearch = route?.params?.search ?? '';
+  const initialCategoryId = route?.params?.categoryId ?? null;
   const [searchInput, setSearchInput] = useState(initialSearch);
   const [appliedSearch, setAppliedSearch] = useState(initialSearch);
-  const [categoryId, setCategoryId] = useState(null);
+  const [categoryId, setCategoryId] = useState(initialCategoryId);
   const [jobType, setJobType] = useState('');
   const [experienceLevel, setExperienceLevel] = useState('');
   const [categories, setCategories] = useState([]);
