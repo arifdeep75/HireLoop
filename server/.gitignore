@@ -1,10 +1,6 @@
 # dependencies
 node_modules/
 
-# local env files
+# env files — never commit secrets or env files (examples included)
 .env
-.env.local
-.env.*.local
-
-# keep the template
-!.env.example
+.env.*
