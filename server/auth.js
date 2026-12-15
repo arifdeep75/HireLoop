@@ -5,6 +5,7 @@ import { betterAuth } from 'better-auth';
 import { emailOTP } from 'better-auth/plugins';
 
 import db from './config/db.js';
+import { trustedOrigins } from './config/origins.js';
 import { PUBLIC_ROLES, ROLES } from './constants/roles.js';
 import { sendOtpEmail } from './services/mailer.js';
 import {
@@ -16,30 +17,6 @@ import {
 import dotenv from 'dotenv';
 
 dotenv.config();
-
-const appScheme = 'hireloop';
-const isProduction = process.env.NODE_ENV === 'production';
-
-const envOrigins = (process.env.TRUSTED_ORIGINS ?? '')
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
-const trustedOrigins = [
-  ...new Set([
-    ...envOrigins,
-    `${appScheme}://`,
-    ...(isProduction
-      ? []
-      : [
-          'http://localhost:8081',
-          'http://localhost:19006',
-          'exp://',
-          'exp://**',
-          'exp://192.168.*.*:*/**',
-        ]),
-  ]),
-];
 
 function readPersonName(value) {
   const name = normalizePersonName(value);

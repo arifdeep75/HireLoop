@@ -2,11 +2,14 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import helmet from 'helmet';
 import { toNodeHandler } from 'better-auth/node';
 
 import db from './config/db.js';
+import { isOriginAllowed } from './config/origins.js';
 import { auth } from './auth.js';
 import { requireAuth } from './middleware/auth.js';
+import { apiLimiter, authLimiter } from './middleware/rate-limit.js';
 import profileRouter from './routes/profile.js';
 import skillsRouter from './routes/skills.js';
 import companiesRouter from './routes/companies.js';
@@ -28,10 +31,38 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5001;
 
-app.use(cors({
-  origin: true,
-  credentials: true,
-}));
+// Only trust X-Forwarded-For when the app actually runs behind a proxy.
+if (process.env.TRUST_PROXY === 'true') {
+  app.set('trust proxy', 1);
+}
+
+app.use(
+  helmet({
+    // This is a JSON API, so a browser content security policy adds no value.
+    contentSecurityPolicy: false,
+  })
+);
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (isOriginAllowed(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new HttpError(403, 'Origin not allowed.'));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Cookie', 'expo-origin'],
+  })
+);
+
+// Brute-force protection for credential and OTP endpoints.
+app.use(
+  ['/api/auth/sign-in', '/api/auth/sign-up', '/api/auth/email-otp'],
+  authLimiter
+);
 
 // Better Auth route — must be before express.json()
 app.all('/api/auth/*splat', toNodeHandler(auth));
@@ -43,7 +74,10 @@ app.post(
   stripeWebhookHandler
 );
 
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
+
+// General API rate limit (webhook and Better Auth are already handled above).
+app.use('/api', apiLimiter);
 
 app.get('/', (req, res) => {
   res.json({
@@ -88,10 +122,20 @@ app.use((error, req, res, next) => {
     return next(error);
   }
 
-  const status =
+  let status =
     Number.isInteger(error.status) && error.status >= 400
       ? error.status
       : 500;
+  let message = error instanceof HttpError ? error.message : null;
+
+  // Translate body parser failures into safe, readable messages.
+  if (error.type === 'entity.too.large') {
+    status = 413;
+    message = 'Request body is too large.';
+  } else if (error.type === 'entity.parse.failed') {
+    status = 400;
+    message = 'Request body must be valid JSON.';
+  }
 
   if (status >= 500 && !(error instanceof HttpError)) {
     console.error(error);
@@ -100,9 +144,8 @@ app.use((error, req, res, next) => {
   return res.status(status).json({
     success: false,
     message:
-      error instanceof HttpError || status < 500
-        ? error.message
-        : 'Internal server error.',
+      message ??
+      (status < 500 ? error.message : 'Internal server error.'),
   });
 });
 

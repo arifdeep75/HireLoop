@@ -35,6 +35,17 @@ async function requireVisibleJob(jobId) {
   return job;
 }
 
+// A deadline like "2026-03-01" stays open until the end of that day (UTC).
+function isDeadlinePassed(deadline) {
+  if (!deadline) {
+    return false;
+  }
+
+  const endOfDay = new Date(`${String(deadline).slice(0, 10)}T23:59:59.999Z`);
+
+  return Number.isFinite(endOfDay.getTime()) && endOfDay.getTime() < Date.now();
+}
+
 router.get('/', async (req, res) => {
   const seekerId = await getSeekerId(req.user.id);
 
@@ -70,6 +81,13 @@ router.post('/', async (req, res) => {
   const seekerId = await getSeekerId(req.user.id);
 
   const job = await requireVisibleJob(jobId);
+
+  if (isDeadlinePassed(job.deadline)) {
+    throw new HttpError(
+      400,
+      'This job is no longer accepting applications.'
+    );
+  }
 
   if (await getApplicationForJob(seekerId, jobId)) {
     throw new HttpError(409, 'You have already applied to this job.');

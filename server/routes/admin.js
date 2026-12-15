@@ -10,6 +10,10 @@ import {
 } from '../services/companies.js';
 import { logAdminAction, listAdminLogs } from '../services/admin-logs.js';
 import { createNotification } from '../services/notifications.js';
+import {
+  cancelStripeSubscription,
+  isStripeConfigured,
+} from '../services/stripe.js';
 import { HttpError } from '../utils/http-error.js';
 import {
   enumField,
@@ -115,6 +119,34 @@ router.delete('/users/:id', async (req, res) => {
 
   if (target.role === ROLES.ADMIN) {
     throw new HttpError(403, 'Admin accounts cannot be deleted here.');
+  }
+
+  // Stop billing before the user disappears, otherwise Stripe keeps charging.
+  if (isStripeConfigured()) {
+    const [subscriptions] = await db.query(
+      `select stripe_subscription_id as stripeSubscriptionId
+       from subscriptions
+       where user_id = ?
+         and stripe_subscription_id is not null
+         and status in ('active', 'past_due', 'incomplete')`,
+      [targetId]
+    );
+
+    for (const subscription of subscriptions) {
+      try {
+        await cancelStripeSubscription(subscription.stripeSubscriptionId);
+      } catch (error) {
+        console.error(
+          `Could not cancel Stripe subscription ${subscription.stripeSubscriptionId}:`,
+          error.message
+        );
+
+        throw new HttpError(
+          502,
+          'Could not cancel this user\'s Stripe subscription. Please retry before deleting the account.'
+        );
+      }
+    }
   }
 
   await db.query('delete from `user` where id = ?', [targetId]);
